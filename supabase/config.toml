@@ -2,3 +2,6 @@ project_id = "agu-digital"
 
 [functions.wallet-overview]
 verify_jwt = true
+
+[functions.wallet-history]
+verify_jwt = true
