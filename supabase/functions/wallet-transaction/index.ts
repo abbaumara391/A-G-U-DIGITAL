@@ -1,14 +1,12 @@
 // A G U DIGITAL - wallet-transaction
-// INTERNAL ONLY. Never expose this endpoint to customer clients.
-// Configure AGU_INTERNAL_FUNCTION_SECRET as a Supabase Edge Function secret.
-// Requests must also pass through Supabase's service-role JWT gateway.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// INTERNAL ONLY. Never call this function from a customer browser or mobile app.
+// Caller must provide the project's Supabase secret API key in the apikey header
+// and the private AGU_INTERNAL_FUNCTION_SECRET in x-agu-internal-key.
+// Supabase gateway JWT verification is disabled for this function because
+// modern sb_secret_ keys are API keys, not JWTs. @supabase/server validates them.
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-agu-internal-key",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { withSupabase } from "npm:@supabase/server@1";
+
 function constantTimeEqual(a: string, b: string): boolean {
   const encoder = new TextEncoder();
   const aa = encoder.encode(a);
@@ -18,61 +16,84 @@ function constantTimeEqual(a: string, b: string): boolean {
   for (let i = 0; i < max; i++) diff |= (aa[i] ?? 0) ^ (bb[i] ?? 0);
   return diff === 0;
 }
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ success: false, message: "Method not allowed" }, 405);
-
-  const internalSecret = Deno.env.get("AGU_INTERNAL_FUNCTION_SECRET");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  if (!internalSecret || !serviceRoleKey || !supabaseUrl) {
-    return json({ success: false, message: "Internal function configuration is incomplete" }, 500);
-  }
-
-  const suppliedSecret = req.headers.get("x-agu-internal-key") ?? "";
-  const authorization = req.headers.get("Authorization") ?? "";
-  if (!constantTimeEqual(suppliedSecret, internalSecret) ||
-      authorization !== `Bearer ${serviceRoleKey}`) {
-    return json({ success: false, message: "Not authorized" }, 401);
-  }
-
-  let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json({ success: false, message: "Invalid JSON body" }, 400); }
-
-  const walletId = typeof body.wallet_id === "string" ? body.wallet_id : "";
-  const entryType = body.entry_type;
-  const amount = body.amount;
-  const reference = typeof body.reference === "string" ? body.reference.trim() : "";
-  const description = typeof body.description === "string" ? body.description : null;
-  const metadata = body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
-    ? body.metadata : {};
-
-  if (!walletId || !["credit","debit","adjustment"].includes(String(entryType)) ||
-      typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0 ||
-      Math.round(amount * 100) !== amount * 100 || reference.length < 8 || reference.length > 120) {
-    return json({ success: false, message: "Invalid wallet transaction input" }, 400);
-  }
-
-  const admin = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
-  const { data, error } = await admin.rpc("agu_post_wallet_transaction", {
-    p_wallet_id: walletId,
-    p_entry_type: entryType,
-    p_amount: amount,
-    p_reference: reference,
-    p_description: description,
-    p_metadata: metadata,
-  });
+}
 
-  if (error) {
-    console.error("wallet transaction RPC failed:", error.message);
-    const status = error.code === "22003" ? 409 : error.code === "P0002" ? 404 :
-      error.code === "42501" ? 403 : 400;
-    return json({ success: false, message: error.message }, status);
-  }
-  return json({ success: true, transaction: Array.isArray(data) ? data[0] : data });
-});
+export default {
+  fetch: withSupabase({ auth: "secret" }, async (req: Request, ctx) => {
+    if (req.method !== "POST") {
+      return json({ success: false, message: "Method not allowed" }, 405);
+    }
+
+    const internalSecret = Deno.env.get("AGU_INTERNAL_FUNCTION_SECRET");
+    if (!internalSecret) {
+      console.error("AGU_INTERNAL_FUNCTION_SECRET is not configured");
+      return json({ success: false, message: "Internal function configuration is incomplete" }, 500);
+    }
+
+    const suppliedSecret = req.headers.get("x-agu-internal-key") ?? "";
+    if (!constantTimeEqual(suppliedSecret, internalSecret)) {
+      return json({ success: false, message: "Not authorized" }, 401);
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      const parsed = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return json({ success: false, message: "Invalid JSON body" }, 400);
+      }
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return json({ success: false, message: "Invalid JSON body" }, 400);
+    }
+
+    const walletId = typeof body.wallet_id === "string" ? body.wallet_id.trim() : "";
+    const entryType = body.entry_type;
+    const amount = body.amount;
+    const reference = typeof body.reference === "string" ? body.reference.trim() : "";
+    const description = typeof body.description === "string" ? body.description : null;
+    const metadata = body.metadata && typeof body.metadata === "object" && !Array.isArray(body.metadata)
+      ? body.metadata : {};
+
+    if (
+      !walletId ||
+      !["credit", "debit", "adjustment"].includes(String(entryType)) ||
+      typeof amount !== "number" ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      Math.round(amount * 100) !== amount * 100 ||
+      reference.length < 8 ||
+      reference.length > 120
+    ) {
+      return json({ success: false, message: "Invalid wallet transaction input" }, 400);
+    }
+
+    const { data, error } = await ctx.supabaseAdmin.rpc("agu_post_wallet_transaction", {
+      p_wallet_id: walletId,
+      p_entry_type: entryType,
+      p_amount: amount,
+      p_reference: reference,
+      p_description: description,
+      p_metadata: metadata,
+    });
+
+    if (error) {
+      console.error("wallet transaction RPC failed:", error.message);
+      const status = error.code === "22003" ? 409
+        : error.code === "P0002" ? 404
+        : error.code === "42501" ? 403
+        : 400;
+      return json({ success: false, message: "Wallet transaction could not be posted" }, status);
+    }
+
+    return json({
+      success: true,
+      transaction: Array.isArray(data) ? data[0] : data,
+    });
+  }),
+};
