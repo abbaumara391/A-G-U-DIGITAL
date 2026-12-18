@@ -6,5 +6,7 @@ verify_jwt = true
 [functions.wallet-history]
 verify_jwt = true
 
+# Modern Supabase secret API keys are not JWTs. The function uses
+# @supabase/server auth="secret" plus AGU_INTERNAL_FUNCTION_SECRET.
 [functions.wallet-transaction]
-verify_jwt = true
+verify_jwt = false
