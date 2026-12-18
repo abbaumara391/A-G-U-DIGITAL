@@ -309,6 +309,4 @@ create policy commissions_read_own on public.commissions for select to authentic
 -- orders, commissions, audit logs or settings. Trusted Edge Functions only.
 insert into public.currencies(code,name,symbol,decimals,enabled) values('NGN','Nigerian Naira','₦',2,true)
 on conflict(code) do nothing;
-insert into public.payment_providers(provider_code,display_name,environment,status)
-values('paystack','Paystack','sandbox','testing')
-on conflict(provider_code) do nothing;
+-- No payment provider is preselected. Add a provider only after approval and configuration.
