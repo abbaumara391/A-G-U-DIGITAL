@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.wallet-history]
 verify_jwt = true
+
+[functions.wallet-transaction]
+verify_jwt = true
