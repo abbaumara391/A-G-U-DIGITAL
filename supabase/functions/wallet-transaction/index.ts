@@ -5,10 +5,19 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://agu-digital.invalid",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-agu-internal-key",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+function constantTimeEqual(a: string, b: string): boolean {
+  const encoder = new TextEncoder();
+  const aa = encoder.encode(a);
+  const bb = encoder.encode(b);
+  let diff = aa.length ^ bb.length;
+  const max = Math.max(aa.length, bb.length);
+  for (let i = 0; i < max; i++) diff |= (aa[i] ?? 0) ^ (bb[i] ?? 0);
+  return diff === 0;
+}
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -25,11 +34,7 @@ Deno.serve(async (req: Request) => {
 
   const suppliedSecret = req.headers.get("x-agu-internal-key") ?? "";
   const authorization = req.headers.get("Authorization") ?? "";
-  if (suppliedSecret.length !== internalSecret.length ||
-      !crypto.subtle.timingSafeEqual(
-        new TextEncoder().encode(suppliedSecret),
-        new TextEncoder().encode(internalSecret),
-      ) ||
+  if (!constantTimeEqual(suppliedSecret, internalSecret) ||
       authorization !== `Bearer ${serviceRoleKey}`) {
     return json({ success: false, message: "Not authorized" }, 401);
   }
