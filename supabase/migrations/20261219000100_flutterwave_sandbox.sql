@@ -133,7 +133,7 @@ begin
     insert into public.transaction_events(
       transaction_id,event_type,old_status,new_status,source,details
     ) values (
-      v_transaction.id,'payment_verified',v_transaction.status,'successful',
+      v_transaction.id,'payment_verified',v_attempt.status,'successful',
       'flutterwave_verify',
       jsonb_build_object('provider_transaction_id',p_provider_transaction_id)
     );
