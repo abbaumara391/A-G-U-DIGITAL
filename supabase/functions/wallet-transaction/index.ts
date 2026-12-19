@@ -1,9 +1,8 @@
 // A G U DIGITAL - wallet-transaction
 // INTERNAL ONLY. Never call this function from a customer browser or mobile app.
-// Caller must provide the project's Supabase secret API key in the apikey header
-// and the private AGU_INTERNAL_FUNCTION_SECRET in x-agu-internal-key.
-// Supabase gateway JWT verification is disabled for this function because
-// modern sb_secret_ keys are API keys, not JWTs. @supabase/server validates them.
+// Requires the named Supabase secret API key "agu_wallet_backend" in apikey,
+// plus AGU_INTERNAL_FUNCTION_SECRET in x-agu-internal-key.
+// Gateway JWT verification is disabled; @supabase/server validates the named key.
 
 import { withSupabase } from "npm:@supabase/server@1";
 
@@ -25,7 +24,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 export default {
-  fetch: withSupabase({ auth: "secret" }, async (req: Request, ctx) => {
+  fetch: withSupabase({ auth: "secret:agu_wallet_backend" }, async (req: Request, ctx) => {
     if (req.method !== "POST") {
       return json({ success: false, message: "Method not allowed" }, 405);
     }
