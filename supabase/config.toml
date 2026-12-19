@@ -10,3 +10,8 @@ verify_jwt = true
 # @supabase/server auth="secret" plus AGU_INTERNAL_FUNCTION_SECRET.
 [functions.wallet-transaction]
 verify_jwt = false
+
+# Flutterwave sends webhooks without a customer JWT.
+# The function authenticates the request using FLW_WEBHOOK_SECRET_HASH.
+[functions.flutterwave-webhook]
+verify_jwt = false
