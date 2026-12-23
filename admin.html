@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=20261223-13"></script>
-  <script defer src="admin.js?v=20261223-bankenv1"></script>
+  <script defer src="admin.js?v=20261223-bankhistory1"></script>
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -95,6 +95,11 @@
               <option value="catalogue.import_currencies">Currency catalogue import</option>
               <option value="customers.view">Customer record access</option>
               <option value="audit_records.view">Audit record access</option>
+              <option value="customer.bank_account.submitted">Customer bank-account submission</option>
+              <option value="customer.bank_account.demo_submitted">Demo bank-account submission</option>
+              <option value="bank_accounts.queue_view">Bank verification queue access</option>
+              <option value="bank_accounts.verified">Bank account approved</option>
+              <option value="bank_accounts.rejected">Bank account rejected</option>
             </select>
             <button id="auditSearchButton" class="btn btn-primary" type="submit">Search audit records</button>
           </form>
