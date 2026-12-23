@@ -778,3 +778,6 @@ th {
 .customer-bank-record small{color:#718096}
 .customer-bank-status{font-size:12px;font-weight:700;color:#145f92}
 .bank-safety-note{margin-top:18px;color:#805d13;font-size:12px}
+
+.bank-demo-note{margin:0;padding:10px 12px;border:1px dashed #c38a32;border-radius:9px;background:#fff9ed;color:#79551b;font-size:12px;line-height:1.5}
+#customerBankDemo{background:#e8eef5;color:#183b5b;border:1px solid #c9d6e4}
