@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261223-8"></script>
-  <script defer src="admin.js?v=20261223-8"></script>
+  <script src="config.js?v=20261223-9"></script>
+  <script defer src="admin.js?v=20261223-9"></script>
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -52,7 +52,24 @@
       <div class="admin-grid">
         <article class="admin-tile"><span>🌍</span><h2>Country catalogue</h2><p>Import and review country reference data. Imports must not activate countries or services.</p><button id="adminImportCountries" class="btn btn-primary" type="button">Import countries</button><small>Administrator authentication required</small></article>
         <article class="admin-tile"><span>💱</span><h2>Currency catalogue</h2><p>Import currency reference data without activating currencies or ECO.</p><button id="adminImportCurrencies" class="btn btn-primary" type="button">Import currencies</button><small>Administrator authentication required</small></article>
-        <article class="admin-tile"><span>👥</span><h2>Customer management</h2><p>Customer administration will be connected after server-side access controls are implemented.</p><small>Not yet connected</small></article>
+        <article class="admin-tile admin-customer-tile">
+          <span>👥</span><h2>Customer management</h2>
+          <p>Search customer profiles, wallet balances and recent transaction records. Read-only access; all views are audited.</p>
+          <form id="customerSearchForm" class="customer-search">
+            <label for="customerSearch">Find by name, phone or customer ID</label>
+            <input id="customerSearch" type="search" maxlength="80" placeholder="Enter customer name or phone">
+            <button id="customerSearchButton" class="btn btn-primary" type="submit">Search customers</button>
+          </form>
+          <div id="customerResults" class="customer-results" aria-live="polite">
+            <p class="customer-empty">Search to view customer records. No customer information is loaded until requested.</p>
+          </div>
+          <div class="customer-pagination">
+            <button id="customerPrevious" class="btn btn-ghost" type="button" disabled>Previous</button>
+            <span id="customerPageInfo">Page 1</span>
+            <button id="customerNext" class="btn btn-ghost" type="button" disabled>Next</button>
+          </div>
+          <small>Protected server-side · MFA required · Read-only</small>
+        </article>
         <article class="admin-tile"><span>🏦</span><h2>Bank verification</h2><p>Review customer bank account verification. Customer withdrawals remain disabled.</p><small>Not yet connected</small></article>
         <article class="admin-tile"><span>📒</span><h2>Audit records</h2><p>Privileged administrator actions must be recorded and reviewable.</p><small>Not yet connected</small></article>
         <article class="admin-tile"><span>⚙️</span><h2>Platform settings</h2><p>Manage controlled platform settings with audited, server-side authorization.</p><small>Not yet connected</small></article>
