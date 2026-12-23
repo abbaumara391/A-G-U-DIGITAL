@@ -4,7 +4,7 @@ const config = window.AGU_CONFIG || {};
 const $ = id => document.getElementById(id);
 const ready = Boolean(window.supabase && config.SUPABASE_URL && config.SUPABASE_PUBLISHABLE_KEY);
 const db = ready ? window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "agu-admin-session-memory" }
 }) : null;
 let pendingFactorId = null;
 
