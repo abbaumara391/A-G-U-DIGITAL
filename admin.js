@@ -33,6 +33,10 @@ function showMfa() {
   $("adminMfaForm").classList.remove("hidden");
 }
 function dashboardView(data) {
+  $("adminPassword").value = "";
+  $("adminId").value = "";
+  $("adminMfaCode").value = "";
+  $("adminEnrollCode").value = "";
   $("adminAuth").classList.add("hidden");
   $("adminDashboard").classList.remove("hidden");
   $("adminIdentity").textContent = data.admin_id + " · " + (data.role === "super_admin" ? "Super administrator" : "Administrator") + " · MFA verified";
@@ -100,12 +104,12 @@ $("adminLoginForm").addEventListener("submit", async event => {
       refresh_token: data.session.refresh_token
     });
     if (sessionError) throw sessionError;
-    $("adminPassword").value = "";
+    message("Administrator ID and password accepted. Complete the authenticator step to continue.", false);
     await startMfaFlow();
   } catch (err) {
     // Preserve entered details and display the actual session/MFA error.
     const detail = err?.message || String(err) || "Unknown authentication error";
-    message("Sign-in could not continue: " + detail + ". Your entered details have been kept.");
+    message("Sign-in could not continue: " + detail + ". Your administrator ID and password remain in the form; check the message and try again.");
   } finally {
     button.disabled = false;
     loading(false);
