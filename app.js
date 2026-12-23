@@ -799,7 +799,8 @@ $("cryptoActionForm")?.addEventListener("submit",async event=>{
   }catch(error){cryptoMessage(error.message||"Sandbox action failed.",true);}
   finally{button.disabled=false;button.textContent="Run sandbox "+activeCryptoAction;}
 });
-\n// ---------------- DASHBOARD ----------------
+
+// ---------------- DASHBOARD ----------------
 async function loadDashboard(user) {
   showDashboard();
 
