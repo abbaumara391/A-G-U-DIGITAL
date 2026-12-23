@@ -7,10 +7,10 @@
   <meta name="description" content="A G U DIGITAL — One world. One wallet. Unlimited possibilities.">
   <title>A G U DIGITAL</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="styles.css?v=20261223-banksearch1">
+  <link rel="stylesheet" href="styles.css?v=20261223-bankkyc1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261223-banksearch1"></script>
+  <script defer src="app.js?v=20261223-bankkyc1"></script>
 <script defer src="bank-admin.js"></script>
 </head>
 <body>
@@ -259,12 +259,13 @@
         <div class="bank-account-card">
           <p class="muted">Add a Nigerian bank account in your own name or one you are authorised to use. The provider checks the account name before submission. Only the final four digits are retained by A G U DIGITAL.</p>
           <form id="customerBankForm" class="bank-account-form">
-            <label for="customerBankSearch">Search bank name</label>
-            <input id="customerBankSearch" type="search" autocomplete="off" placeholder="Type bank name e.g. Access, First, Zenith">
-            <label for="customerBankSelect">Select bank</label>
-            <select id="customerBankSelect" required><option value="">Loading supported banks…</option></select>
+            <label for="customerBankSearch">Select your bank</label>
+            <div class="bank-select-wrap"><input id="customerBankSearch" type="search" autocomplete="off" placeholder="⌕  Search bank name…" aria-label="Search bank name"><select id="customerBankSelect" required><option value="">Loading supported banks…</option></select></div>
             <label for="customerBankNumber">10-digit account number</label>
             <input id="customerBankNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]{10}" placeholder="Enter account number" required>
+            <label class="bank-consent"><input id="customerBankConsent" type="checkbox" required> I authorise an account-name enquiry and confirm I own this account or am authorised to verify it.</label>
+            <div id="customerBankResolveStatus" class="bank-customer-message" role="status" aria-live="polite">Select a bank, enter your account number and confirm authorisation to check the account name.</div>
+            <div id="customerBankResolvedName" class="bank-resolved-name hidden"><small>PROVIDER-RETURNED ACCOUNT NAME</small><strong id="customerBankResolvedNameText"></strong></div>
             <label class="bank-consent"><input id="customerBankConsent" type="checkbox" required> I confirm I own this account or am authorised to submit it for verification.</label>
             <button id="customerBankSubmit" class="btn btn-primary" type="submit">Verify and submit account</button>
             <button id="customerBankDemo" class="btn btn-secondary" type="button">Create fictional demo submission</button>
