@@ -3,7 +3,7 @@
 // SERVICE WORKER V3
 // ==========================================
 
-const CACHE_NAME = "agu-digital-v6-dashboard-refresh2";
+const CACHE_NAME = "agu-digital-v7-crypto-sandbox";
 
 const APP_FILES = [
 "./",
