@@ -651,18 +651,13 @@ async function retryFundingVerification(reference) {
    if(filtered.some(bank=>bank.code===current))select.value=current;
  }
  $("customerBankSearch")?.addEventListener("input",filterCustomerBanks);
- async function loadCustomerBanks() {
-   const select=$("customerBankSelect"); if(!select)return;
-   try {
-     const data=await bankRequest({action:"banks"});
-     customerBankOptions=(data.banks||[]).map(bank=>({name:String(bank.name),code:String(bank.code)}));
-     filterCustomerBanks();
-   } catch(error) {
-     customerBankOptions=[];
-     select.replaceChildren(new Option("Bank list unavailable — retry later",""));
-     bankMessage(error.message||"Could not load supported banks.",true);
-   }
- }
+ async function loadCustomerBanks(){const select=$("customerBankSelect");if(!select)return;try{const data=await bankRequest({action:"banks"});customerBankOptions=(data.banks||[]).map(b=>({name:String(b.name),code:String(b.code)}));filterCustomerBanks();}catch(error){customerBankOptions=[];select.replaceChildren(new Option("Bank list unavailable — retry later",""));bankMessage(error.message||"Could not load supported banks.",true);}}
+ let bankResolveTimer=null,bankResolveSequence=0,resolvedBankName="";
+ function bankResolveStatus(message,error=false){const el=$("customerBankResolveStatus");if(el){el.textContent=message;el.classList.toggle("error",error);el.classList.toggle("success",!error);}}
+ function clearResolvedBankName(){resolvedBankName="";$("customerBankResolvedName")?.classList.add("hidden");$("customerBankResolvedNameText").textContent="";}
+ async function resolveCustomerBankName(){const bankCode=$("customerBankSelect")?.value||"",account=$("customerBankNumber")?.value.replace(/\s/g,"")||"";clearResolvedBankName();const seq=++bankResolveSequence;if(!bankCode||!/^[0-9]{10}$/.test(account)){bankResolveStatus("Select a bank and enter all 10 account-number digits.");return;}if(!$("customerBankConsent")?.checked){bankResolveStatus("Confirm the account-lookup authorisation to check the name.");return;}bankResolveStatus("Checking account name with the verification provider…");try{const result=await bankRequest({action:"resolve_only",bank_code:bankCode,account_number:account});if(seq!==bankResolveSequence)return;resolvedBankName=result.account_name;$("customerBankResolvedNameText").textContent=result.account_name;$("customerBankResolvedName").classList.remove("hidden");bankResolveStatus("Account name returned by the verification provider.");}catch(error){if(seq===bankResolveSequence)bankResolveStatus(error.message||"Account name could not be verified.",true);}}
+ function scheduleBankNameResolution(){clearTimeout(bankResolveTimer);clearResolvedBankName();bankResolveTimer=setTimeout(resolveCustomerBankName,450);}
+ $("customerBankNumber")?.addEventListener("input",scheduleBankNameResolution);$("customerBankSelect")?.addEventListener("change",scheduleBankNameResolution);$("customerBankConsent")?.addEventListener("change",scheduleBankNameResolution);
  function renderCustomerBankAccounts(accounts) {
    const host=$("customerBankAccounts"); if(!host)return;
    host.replaceChildren();
@@ -694,6 +689,7 @@ async function retryFundingVerification(reference) {
    const account_number=$("customerBankNumber").value.replace(/\s/g,"");
    const consent=$("customerBankConsent").checked;
    if(!bank_code||!consent||!/^[0-9]{10}$/.test(account_number)){bankMessage("Select a bank, enter a valid 10-digit account number and confirm authorisation.",true);return;}
+   if(!resolvedBankName||resolvedBankName!==$("customerBankResolvedNameText").textContent){bankMessage("Wait for a successful account-name lookup before submitting.",true);return;}
    button.disabled=true;button.textContent="Verifying account…";showLoading(true);
    try{
      const data=await bankRequest({action:"resolve_submit",bank_code,account_number,consent});
