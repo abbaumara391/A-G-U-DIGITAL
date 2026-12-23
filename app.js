@@ -242,6 +242,7 @@ if (serviceGrid) {
     const button = event.target.closest(".service-pill");
     if (!button || !serviceGrid.contains(button)) return;
     const key = button.dataset.service;
+    if (key === "crypto") { openCryptoDashboard(button); return; }
     if (key && SERVICES[key]) openServicePanel(key, button);
   });
 }
@@ -700,7 +701,105 @@ async function retryFundingVerification(reference) {
    finally{button.disabled=false;button.textContent="Create fictional demo submission";showLoading(false);}
  });
 
-// ---------------- DASHBOARD ----------------
+
+// ---------------- CRYPTO DASHBOARD: SANDBOX ADAPTER ----------------
+const cryptoActionLabels = {
+  deposit: ["Sandbox deposit", "Create a simulated deposit. No blockchain transaction or deposit address is created."],
+  buy: ["Sandbox buy", "Credit a simulated crypto purchase. No NGN wallet is charged."],
+  sell: ["Sandbox sell", "Debit your sandbox crypto balance and record a simulated NGN quote. No NGN is paid."],
+  swap: ["Sandbox swap", "Move a sandbox balance between assets using a test output amount. No live market quote is used."],
+  transfer: ["Sandbox transfer", "Record a simulated transfer. No blockchain or customer-to-customer transfer occurs."],
+  withdraw: ["Sandbox withdrawal", "Debit a sandbox balance and record a simulated withdrawal. No external wallet receives crypto."]
+};
+let activeCryptoAction = "deposit";
+function cryptoMessage(message, error=false) {
+  const el=$("cryptoMessage"); if(!el)return;
+  el.textContent=message; el.classList.toggle("error",error); el.classList.toggle("success",!error);
+}
+function openCryptoDashboard(trigger) {
+  closeAccountDetailPanels();
+  closeServicePanel();
+  const panel=$("cryptoDashboard");
+  if(!panel)return;
+  panel.classList.remove("hidden");
+  panel.setAttribute("aria-hidden","false");
+  document.querySelector('[data-service="crypto"]')?.setAttribute("aria-expanded","true");
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  loadCryptoOverview();
+}
+function setCryptoAction(action) {
+  if(!cryptoActionLabels[action])return;
+  activeCryptoAction=action;
+  document.querySelectorAll("[data-crypto-action]").forEach(b=>b.classList.toggle("active",b.dataset.cryptoAction===action));
+  $("cryptoFormTitle").textContent=cryptoActionLabels[action][0];
+  $("cryptoFormHint").textContent=cryptoActionLabels[action][1];
+  $("cryptoSwapFields").classList.toggle("hidden",action!=="swap");
+  $("cryptoDestinationField").classList.toggle("hidden",!["transfer","withdraw"].includes(action));
+  $("cryptoSubmit").textContent="Run sandbox "+action;
+  $("cryptoAsset").value="BTC";
+  $("cryptoAmount").value="";
+  $("cryptoQuoteAmount").value="";
+  $("cryptoDestination").value="";
+  cryptoMessage("Sandbox simulator ready. No real funds or blockchain networks are used.");
+}
+document.querySelectorAll("[data-crypto-action]").forEach(b=>b.addEventListener("click",()=>setCryptoAction(b.dataset.cryptoAction)));
+async function cryptoRequest(payload) {
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError||!session?.access_token)throw new Error("Your sign-in session expired. Sign in again.");
+  const {data,error}=await db.functions.invoke("crypto-sandbox",{body:payload});
+  if(error)throw new Error(error.message||"Crypto sandbox request failed.");
+  if(!data?.success)throw new Error(data?.message||"Crypto sandbox request failed.");
+  return data;
+}
+function renderCryptoOverview(data) {
+  const balances=data.balances||[], tx=data.transactions||[];
+  $("cryptoAssetCount").textContent=balances.filter(x=>Number(x.available)>0).length+" assets";
+  const host=$("cryptoBalances"); host.replaceChildren();
+  if(!balances.length){const p=document.createElement("p");p.className="muted";p.textContent="No crypto balances yet. Use a sandbox deposit or buy to test the interface.";host.appendChild(p);}
+  balances.forEach(item=>{
+    const row=document.createElement("div");row.className="crypto-balance-row";
+    const name=document.createElement("strong");name.textContent=item.asset;
+    const network=document.createElement("small");network.textContent=item.network==="native"?"Native":item.network;
+    const amount=document.createElement("b");amount.textContent=Number(item.available).toLocaleString("en-US",{maximumFractionDigits:12});
+    row.append(name,network,amount);host.appendChild(row);
+  });
+  const tbody=$("cryptoTransactions");tbody.replaceChildren();
+  if(!tx.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=6;td.className="empty";td.textContent="No sandbox activity yet.";tr.appendChild(td);tbody.appendChild(tr);}
+  tx.forEach(item=>{
+    const tr=document.createElement("tr");
+    [item.reference,item.action.toUpperCase(),item.asset+" · "+(item.network||"native"),Number(item.amount).toLocaleString("en-US",{maximumFractionDigits:12}),"SANDBOX",new Date(item.created_at).toLocaleString()].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td);});
+    tbody.appendChild(tr);
+  });
+}
+async function loadCryptoOverview() {
+  $("cryptoRefresh").disabled=true;
+  try{const data=await cryptoRequest({action:"overview"});renderCryptoOverview(data);cryptoMessage("Sandbox balances and activity refreshed.");}
+  catch(error){cryptoMessage(error.message,true);}
+  finally{$("cryptoRefresh").disabled=false;}
+}
+$("cryptoRefresh")?.addEventListener("click",loadCryptoOverview);
+$("cryptoActionForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("cryptoSubmit");
+  const asset=$("cryptoAsset").value;
+  const amount=Number($("cryptoAmount").value);
+  const network=asset==="USDT"?$("cryptoNetwork").value:"native";
+  if(!Number.isFinite(amount)||amount<=0){cryptoMessage("Enter an amount greater than zero.",true);return;}
+  if(activeCryptoAction==="swap"&&($("cryptoQuoteAsset").value===asset||!(Number($("cryptoQuoteAmount").value)>0))){cryptoMessage("Choose a different receive asset and enter a positive simulated output amount.",true);return;}
+  if(["transfer","withdraw"].includes(activeCryptoAction)&&!$("cryptoDestination").value.trim()){cryptoMessage("Enter a test destination or recipient reference.",true);return;}
+  button.disabled=true;button.textContent="Processing sandbox action…";
+  try{
+    const payload={action:activeCryptoAction,asset,amount,network};
+    if(activeCryptoAction==="swap"){payload.quote_asset=$("cryptoQuoteAsset").value;payload.quote_amount=Number($("cryptoQuoteAmount").value);}
+    if(["transfer","withdraw"].includes(activeCryptoAction))payload.destination=$("cryptoDestination").value.trim();
+    const result=await cryptoRequest(payload);
+    cryptoMessage("Sandbox action completed. Reference: "+result.reference+" · No real asset or money moved.");
+    $("cryptoAmount").value="";$("cryptoQuoteAmount").value="";
+    await loadCryptoOverview();
+  }catch(error){cryptoMessage(error.message||"Sandbox action failed.",true);}
+  finally{button.disabled=false;button.textContent="Run sandbox "+activeCryptoAction;}
+});
+\n// ---------------- DASHBOARD ----------------
 async function loadDashboard(user) {
   showDashboard();
 
