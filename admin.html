@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261223-9"></script>
-  <script defer src="admin.js?v=20261223-9"></script>
+  <script src="config.js?v=20261223-10"></script>
+  <script defer src="admin.js?v=20261223-10"></script>
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -71,7 +71,30 @@
           <small>Protected server-side · MFA required · Read-only</small>
         </article>
         <article class="admin-tile"><span>🏦</span><h2>Bank verification</h2><p>Review customer bank account verification. Customer withdrawals remain disabled.</p><small>Not yet connected</small></article>
-        <article class="admin-tile"><span>📒</span><h2>Audit records</h2><p>Privileged administrator actions must be recorded and reviewable.</p><small>Not yet connected</small></article>
+        <article class="admin-tile admin-audit-tile">
+          <span>📒</span><h2>Audit records</h2>
+          <p>Review administrator activity, customer-data access and catalogue imports. Records are read-only and access is audited.</p>
+          <form id="auditSearchForm" class="customer-search">
+            <label for="auditSearch">Search audit activity</label>
+            <input id="auditSearch" type="search" maxlength="80" placeholder="Action, table or description">
+            <label for="auditAction">Filter by activity</label>
+            <select id="auditAction">
+              <option value="">All activity</option>
+              <option value="catalogue.import_countries">Country catalogue import</option>
+              <option value="catalogue.import_currencies">Currency catalogue import</option>
+              <option value="customers.view">Customer record access</option>
+              <option value="audit_records.view">Audit record access</option>
+            </select>
+            <button id="auditSearchButton" class="btn btn-primary" type="submit">Search audit records</button>
+          </form>
+          <div id="auditResults" class="audit-results" aria-live="polite"><p class="customer-empty">Search to review administrator activity.</p></div>
+          <div class="customer-pagination">
+            <button id="auditPrevious" class="btn btn-ghost" type="button" disabled>Previous</button>
+            <span id="auditPageInfo">Page 1</span>
+            <button id="auditNext" class="btn btn-ghost" type="button" disabled>Next</button>
+          </div>
+          <small>Protected server-side · MFA required · Read-only</small>
+        </article>
         <article class="admin-tile"><span>⚙️</span><h2>Platform settings</h2><p>Manage controlled platform settings with audited, server-side authorization.</p><small>Not yet connected</small></article>
       </div>
       <p class="admin-footer">A G U DIGITAL · Administrator access is monitored and protected.</p>
