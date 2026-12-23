@@ -1,5 +1,5 @@
 // ==========================================
-// A G U GLOBAL DIGITAL — APPLICATION ENGINE
+// A G U DIGITAL — APPLICATION ENGINE
 // Paystack wallet funding integration (TEST MODE)
 // Existing authentication, wallet overview, admin imports
 // and service navigation preserved.
@@ -24,7 +24,7 @@ const db = clientReady
 const SERVICES = {
   airtime: {
     title: "Airtime & Data", icon: "▤", status: "Planned",
-    details: "A G U GLOBAL DIGITAL is preparing an international mobile recharge service.",
+    details: "A G U DIGITAL is preparing an international mobile recharge service.",
     features: ["Mobile airtime top-ups", "Mobile data bundles", "Supported mobile networks", "Order and delivery records", "International coverage where providers are available"],
     availability: "This service is not yet connected to a live airtime provider.",
     notice: "Purchases are currently unavailable. Do not send money for airtime or data."
@@ -137,7 +137,7 @@ function createServicePanel() {
     <div class="agu-service-dialog">
       <button type="button" class="agu-service-close" aria-label="Close service information">&times;</button>
       <div class="agu-service-icon" id="aguServiceIcon"></div>
-      <div class="eyebrow">A G U GLOBAL DIGITAL</div>
+      <div class="eyebrow">A G U DIGITAL</div>
       <h2 id="aguServiceTitle"></h2>
       <span class="agu-service-status" id="aguServiceStatus"></span>
       <p id="aguServiceDescription"></p>
