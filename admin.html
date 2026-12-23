@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261223-5"></script>
-  <script defer src="admin.js?v=20261223-5"></script>
+  <script src="config.js?v=20261223-6"></script>
+  <script defer src="admin.js?v=20261223-6"></script>
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -50,8 +50,8 @@
       </div>
       <div class="admin-alert"><strong>Restricted access active.</strong> The dashboard is displayed only after server-side administrator role verification and MFA (AAL2). Privileged operations must also be checked by their own server-side functions.</div>
       <div class="admin-grid">
-        <article class="admin-tile"><span>🌍</span><h2>Country catalogue</h2><p>Import and review country reference data. Imports must not activate countries or services.</p><button id="adminImportCountries" class="btn btn-primary" type="button" disabled>Import countries</button><small>Awaiting secure Edge Function deployment</small></article>
-        <article class="admin-tile"><span>💱</span><h2>Currency catalogue</h2><p>Import currency reference data without activating currencies or ECO.</p><button id="adminImportCurrencies" class="btn btn-primary" type="button" disabled>Import currencies</button><small>Awaiting secure Edge Function deployment</small></article>
+        <article class="admin-tile"><span>🌍</span><h2>Country catalogue</h2><p>Import and review country reference data. Imports must not activate countries or services.</p><button id="adminImportCountries" class="btn btn-primary" type="button">Import countries</button><small>Administrator authentication required</small></article>
+        <article class="admin-tile"><span>💱</span><h2>Currency catalogue</h2><p>Import currency reference data without activating currencies or ECO.</p><button id="adminImportCurrencies" class="btn btn-primary" type="button">Import currencies</button><small>Awaiting secure Edge Function deployment</small></article>
         <article class="admin-tile"><span>👥</span><h2>Customer management</h2><p>Customer administration will be connected after server-side access controls are implemented.</p><small>Not yet connected</small></article>
         <article class="admin-tile"><span>🏦</span><h2>Bank verification</h2><p>Review customer bank account verification. Customer withdrawals remain disabled.</p><small>Not yet connected</small></article>
         <article class="admin-tile"><span>📒</span><h2>Audit records</h2><p>Privileged administrator actions must be recorded and reviewable.</p><small>Not yet connected</small></article>
