@@ -9,7 +9,10 @@ const db = ready ? window.supabase.createClient(config.SUPABASE_URL, config.SUPA
 let pendingFactorId = null;
 let customerOffset = 0;
 const customerLimit = 25;
-let customerTotal = 0;\nlet auditOffset = 0;\nlet auditTotal = 0;\nconst auditLimit = 30;
+let customerTotal = 0;
+let auditOffset = 0;
+let auditTotal = 0;
+const auditLimit = 30;
 
 function message(text, error = true) {
   const el = $("adminMessage");
@@ -354,7 +357,8 @@ async function loadAuditRecords() {
 $("auditSearchForm").addEventListener("submit",event=>{event.preventDefault();auditOffset=0;loadAuditRecords();});
 $("auditPrevious").addEventListener("click",()=>{auditOffset=Math.max(0,auditOffset-auditLimit);loadAuditRecords();});
 $("auditNext").addEventListener("click",()=>{if(auditOffset+auditLimit<auditTotal){auditOffset+=auditLimit;loadAuditRecords();}});
-\nasync function init() {
+
+async function init() {
   if (!db) { authView(); message("Supabase configuration is missing."); return; }
   loading(true);
   try {
