@@ -103,9 +103,9 @@ $("adminLoginForm").addEventListener("submit", async event => {
     $("adminPassword").value = "";
     await startMfaFlow();
   } catch (err) {
-    await db.auth.signOut();
-    authView();
-    message(err.message || "Administrator sign-in failed.");
+    // Preserve entered details and display the actual session/MFA error.
+    const detail = err?.message || String(err) || "Unknown authentication error";
+    message("Sign-in could not continue: " + detail + ". Your entered details have been kept.");
   } finally {
     button.disabled = false;
     loading(false);
