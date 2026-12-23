@@ -385,6 +385,7 @@ function renderBankAccounts(accounts) {
     const phone=document.createElement("p");phone.textContent="Customer phone: "+safeText(account.customer?.phone)+" · Submitted: "+formatDate(account.submitted_at);
     const status=document.createElement("p");status.className="bank-status";status.textContent="Status: "+safeText(account.status)+" · Provider confirmed: "+(account.provider_verified?"Yes":"No")+" · Verification environment: "+safeText(account.verification_environment,"Unknown").toUpperCase();
     card.append(title,detail,phone,status);
+    if(account.reviewed_at){const reviewed=document.createElement("p");reviewed.textContent="Reviewed: "+formatDate(account.reviewed_at)+" · Reviewer: "+safeText(account.reviewer_admin_id,"Administrator");card.appendChild(reviewed);}
     if(account.verification_provider||account.verification_reference){
       const provider=document.createElement("p");provider.textContent="Provider: "+safeText(account.verification_provider)+" · Reference: "+safeText(account.verification_reference);card.appendChild(provider);
     }
