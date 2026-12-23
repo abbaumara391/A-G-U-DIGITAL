@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b32">
+  <meta name="robots" content="noindex,nofollow">
+  <title>A G U DIGITAL — Administrator Access</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-brand"><a href="./index.html">A G U <span>DIGITAL</span></a><span class="admin-tag">RESTRICTED ADMINISTRATOR ACCESS</span></header>
+    <section id="adminAuth" class="admin-card">
+      <div class="admin-mark">AGU</div>
+      <p class="eyebrow">SECURE ADMINISTRATION</p>
+      <h1>Administrator sign-in</h1>
+      <p class="muted">A separate administrator account and authenticator code are required. Customer accounts cannot enter this dashboard.</p>
+      <form id="adminLoginForm">
+        <label>Email address<input id="adminEmail" type="email" autocomplete="username" required></label>
+        <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary full" type="submit">Continue securely</button>
+      </form>
+      <form id="adminMfaForm" class="hidden">
+        <h2>Two-step verification</h2>
+        <p class="muted">Enter the current six-digit code from your authenticator app.</p>
+        <label>Authentication code<input id="adminMfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <button class="btn btn-primary full" type="submit">Verify and open dashboard</button>
+      </form>
+      <section id="adminEnroll" class="hidden">
+        <h2>Set up authenticator</h2>
+        <p class="muted">Scan this QR code with Google Authenticator, Microsoft Authenticator or another TOTP app. Then enter the generated code to activate MFA.</p>
+        <div id="adminQr" class="admin-qr"></div>
+        <p id="adminSecret" class="admin-secret"></p>
+        <form id="adminEnrollForm">
+          <label>Six-digit verification code<input id="adminEnrollCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="btn btn-primary full" type="submit">Activate authenticator</button>
+        </form>
+      </section>
+      <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
+      <p class="admin-back"><a href="./index.html">Return to customer portal</a></p>
+    </section>
+    <section id="adminDashboard" class="hidden">
+      <div class="admin-heading">
+        <div><p class="eyebrow">A G U DIGITAL</p><h1>Administrator dashboard</h1><p class="muted" id="adminIdentity"></p></div>
+        <button id="adminLogout" class="btn btn-ghost" type="button">Sign out</button>
+      </div>
+      <div class="admin-alert"><strong>Restricted access active.</strong> This page is displayed only after administrator role verification and MFA (AAL2). Every privileged operation must also be checked by its server-side function.</div>
+      <div class="admin-grid">
+        <article class="admin-tile"><span>🌍</span><h2>Country catalogue</h2><p>Import and review country reference data. Imports must not activate countries or services.</p><button id="adminImportCountries" class="btn btn-primary" type="button" disabled>Import countries</button><small>Awaiting secure Edge Function deployment</small></article>
+        <article class="admin-tile"><span>💱</span><h2>Currency catalogue</h2><p>Import currency reference data without activating currencies or ECO.</p><button id="adminImportCurrencies" class="btn btn-primary" type="button" disabled>Import currencies</button><small>Awaiting secure Edge Function deployment</small></article>
+        <article class="admin-tile"><span>👥</span><h2>Customer management</h2><p>Customer administration will be connected after server-side access controls are implemented.</p><small>Not yet connected</small></article>
+        <article class="admin-tile"><span>🏦</span><h2>Bank verification</h2><p>Review customer bank account verification. Customer withdrawals remain disabled.</p><small>Not yet connected</small></article>
+        <article class="admin-tile"><span>📒</span><h2>Audit records</h2><p>Privileged administrator actions must be recorded and reviewable.</p><small>Not yet connected</small></article>
+        <article class="admin-tile"><span>⚙️</span><h2>Platform settings</h2><p>Manage controlled platform settings with audited, server-side authorization.</p><small>Not yet connected</small></article>
+      </div>
+      <p class="admin-footer">A G U DIGITAL · Administrator access is monitored and protected.</p>
+    </section>
+  </main>
+  <div id="adminLoading" class="admin-loading hidden">Verifying administrator access…</div>
+</body>
+</html>
