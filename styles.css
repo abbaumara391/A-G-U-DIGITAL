@@ -781,3 +781,27 @@ th {
 
 .bank-demo-note{margin:0;padding:10px 12px;border:1px dashed #c38a32;border-radius:9px;background:#fff9ed;color:#79551b;font-size:12px;line-height:1.5}
 #customerBankDemo{background:#e8eef5;color:#183b5b;border:1px solid #c9d6e4}
+
+
+/* DASHBOARD REFRESH: profile menu, rotating promotion and round service shortcuts */
+.profile-anchor{position:relative;z-index:1000}
+.profile-avatar-button{width:48px;height:48px;padding:3px;border:2px solid #dce9f5;border-radius:50%;background:#fff;cursor:pointer;display:grid;place-items:center}
+.profile-avatar-button .avatar{width:38px;height:38px;margin:0}
+.profile-menu{position:absolute;top:58px;left:0;width:min(310px,calc(100vw - 32px));padding:12px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px #071b3226;color:var(--ink)}
+.profile-menu-identity{padding:9px 10px 13px;border-bottom:1px solid var(--line);display:grid;gap:4px;overflow-wrap:anywhere}
+.profile-menu-identity b{font:800 14px Manrope}
+.profile-menu-identity small{font-size:11px;color:var(--muted)}
+.profile-menu-row{display:flex;justify-content:space-between;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.profile-menu-item{display:block;width:100%;padding:12px 10px;text-align:left;border:0;border-radius:8px;background:transparent;color:#253b53;font:600 13px "DM Sans",sans-serif;cursor:pointer}
+.profile-menu-item:hover{background:#f1f6fb}
+.profile-signout{border-top:1px solid var(--line);border-radius:0;color:#b42318;margin-top:5px}
+.dashboard-ad-banner{display:flex;align-items:center;gap:14px;min-height:58px;margin-top:16px;padding:12px 18px;border-radius:13px;background:linear-gradient(105deg,#092747,#1268d5 70%,#17a77c);color:#fff;box-shadow:0 8px 22px #0d47701c;transition:opacity .25s ease}
+.dashboard-ad-banner.ad-fade{opacity:.35}
+.ad-kicker{flex:none;font-size:9px;font-weight:900;letter-spacing:1.5px;color:#6ff0c0}
+.dashboard-ad-banner strong{font-size:13px;line-height:1.4}
+.service-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.service-pill{aspect-ratio:1/1;min-width:0;border:1px solid #dce8f3;border-radius:50%;background:linear-gradient(145deg,#fff,#edf5fc);box-shadow:0 8px 20px #0b2d4d0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:9px;color:#12395d;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.service-pill:hover{transform:translateY(-3px);border-color:#20c58a;box-shadow:0 12px 25px #0b2d4d18}
+.service-pill span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e0f4ec;color:#087b58;font-size:21px;font-weight:800}
+.service-pill b{font-size:clamp(9px,1.1vw,12px);line-height:1.2;text-align:center;overflow-wrap:anywhere}
+@media(max-width:600px){.topbar{height:68px;padding:0 16px}#dashboardView{padding:26px 16px}.welcome-row{margin-bottom:20px}.dashboard-ad-banner{gap:9px;padding:11px 12px}.ad-kicker{font-size:8px}.dashboard-ad-banner strong{font-size:11px}.service-pills{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.service-pill{padding:5px;gap:6px}.service-pill span{width:30px;height:30px;font-size:17px}.service-pill b{font-size:9px}.profile-menu{left:0}}
