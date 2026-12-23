@@ -3,7 +3,7 @@
 // SERVICE WORKER V3
 // ==========================================
 
-const CACHE_NAME = "agu-global-digital-v3";
+const CACHE_NAME = "agu-digital-v5";
 
 const APP_FILES = [
 "./",
@@ -11,6 +11,9 @@ const APP_FILES = [
 "./styles.css",
 "./config.js",
 "./app.js",
+"./admin.html",
+"./admin.css",
+"./admin.js",
 "./manifest.json"
 ];
 
