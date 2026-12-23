@@ -181,6 +181,71 @@
         </div>
       </section>
 
+
+      <!-- CRYPTO DASHBOARD: SANDBOX ONLY -->
+      <section id="cryptoDashboard" class="section-block account-detail-panel crypto-dashboard hidden" aria-hidden="true">
+        <div class="section-heading">
+          <div><div class="eyebrow">DIGITAL ASSETS</div><h2>Crypto dashboard</h2></div>
+          <button class="btn btn-ghost panel-close" type="button" data-panel-close="cryptoDashboard">Close</button>
+        </div>
+        <div class="crypto-environment"><strong>TEST ENVIRONMENT · SANDBOX</strong><span>No real cryptocurrency or money moves. Do not send assets to this dashboard.</span></div>
+        <div class="crypto-portfolio">
+          <div><span>SUPPORTED ASSETS</span><strong>BTC · ETH · USDT · BNB · SOL · LTC</strong></div>
+          <div><span>CRYPTO PORTFOLIO</span><strong id="cryptoAssetCount">0 assets</strong></div>
+          <button id="cryptoRefresh" class="btn btn-ghost" type="button">Refresh</button>
+        </div>
+        <div class="crypto-action-grid">
+          <button type="button" class="crypto-action active" data-crypto-action="deposit"><b>↓</b><span>Deposit</span></button>
+          <button type="button" class="crypto-action" data-crypto-action="buy"><b>＋</b><span>Buy</span></button>
+          <button type="button" class="crypto-action" data-crypto-action="sell"><b>↗</b><span>Sell</span></button>
+          <button type="button" class="crypto-action" data-crypto-action="swap"><b>⇄</b><span>Swap</span></button>
+          <button type="button" class="crypto-action" data-crypto-action="transfer"><b>➜</b><span>Transfer</span></button>
+          <button type="button" class="crypto-action" data-crypto-action="withdraw"><b>↑</b><span>Withdraw</span></button>
+        </div>
+        <div class="crypto-workspace">
+          <div class="crypto-form-panel">
+            <h3 id="cryptoFormTitle">Sandbox deposit</h3>
+            <p id="cryptoFormHint">Create a simulated deposit to test the portfolio. No blockchain transaction is created.</p>
+            <form id="cryptoActionForm">
+              <label for="cryptoAsset">Asset</label>
+              <select id="cryptoAsset" required>
+                <option>BTC</option><option>ETH</option><option>USDT</option><option>BNB</option><option>SOL</option><option>LTC</option>
+              </select>
+              <label for="cryptoNetwork">Network</label>
+              <select id="cryptoNetwork">
+                <option value="native">Native / standard</option>
+                <option value="TRC20">USDT · TRC20</option>
+                <option value="BEP20">USDT · BEP20</option>
+                <option value="ERC20">USDT · ERC20</option>
+              </select>
+              <label for="cryptoAmount">Amount</label>
+              <input id="cryptoAmount" type="number" min="0.00000001" step="0.00000001" placeholder="0.00" required>
+              <div id="cryptoSwapFields" class="hidden">
+                <label for="cryptoQuoteAsset">Receive asset</label>
+                <select id="cryptoQuoteAsset"><option>USDT</option><option>BTC</option><option>ETH</option><option>BNB</option><option>SOL</option><option>LTC</option></select>
+                <label for="cryptoQuoteAmount">Simulated receive amount</label>
+                <input id="cryptoQuoteAmount" type="number" min="0.00000001" step="0.00000001" placeholder="Enter sandbox output">
+              </div>
+              <div id="cryptoDestinationField" class="hidden">
+                <label for="cryptoDestination">Destination / recipient reference</label>
+                <input id="cryptoDestination" type="text" maxlength="180" placeholder="Test wallet address or recipient reference">
+              </div>
+              <button id="cryptoSubmit" class="btn btn-primary full" type="submit">Run sandbox deposit</button>
+            </form>
+            <div id="cryptoMessage" class="crypto-message" role="status" aria-live="polite">Sandbox simulator ready. No provider is connected yet.</div>
+          </div>
+          <div class="crypto-assets-panel">
+            <h3>Your crypto balances</h3>
+            <div id="cryptoBalances"><p class="muted">Sign in and refresh to load balances.</p></div>
+          </div>
+        </div>
+        <div class="crypto-history-panel">
+          <h3>Crypto activity</h3>
+          <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Action</th><th>Asset</th><th>Amount</th><th>Environment</th><th>Date</th></tr></thead><tbody id="cryptoTransactions"><tr><td colspan="6" class="empty">No sandbox activity yet.</td></tr></tbody></table></div>
+        </div>
+        <p class="crypto-compliance-note">Provider integration is not active. Before any live service, A G U DIGITAL must confirm the provider’s Nigerian authorisations, permitted activities, customer-asset safeguarding, KYC/AML controls, settlement arrangements and whether A G U DIGITAL itself has registration obligations. Sandbox records are test data only.</p>
+      </section>
+
       <!-- CUSTOMER BANK ACCOUNT VERIFICATION -->
       <section id="bankVerification" class="section-block bank-account-section hidden account-detail-panel" aria-hidden="true">
         <div class="section-heading"><div><div class="eyebrow">ACCOUNT SECURITY</div><h2>Bank account verification</h2></div><button class="btn btn-ghost panel-close" type="button" data-panel-close="bankVerification">Close</button></div>
