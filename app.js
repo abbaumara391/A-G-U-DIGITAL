@@ -23,18 +23,32 @@ const db = clientReady
 
 const SERVICES = {
   airtime: {
-    title: "Airtime & Data", icon: "▤", status: "Planned",
-    details: "A G U DIGITAL is preparing an international mobile recharge service.",
-    features: ["Mobile airtime top-ups", "Mobile data bundles", "Supported mobile networks", "Order and delivery records", "International coverage where providers are available"],
+    title: "Airtime", icon: "▤", status: "Planned",
+    details: "A G U DIGITAL is preparing a mobile airtime top-up service.",
+    features: ["Supported mobile networks", "Top-up denominations", "Order and delivery records", "International coverage where providers are available"],
     availability: "This service is not yet connected to a live airtime provider.",
-    notice: "Purchases are currently unavailable. Do not send money for airtime or data."
+    notice: "Airtime purchases are currently unavailable. Do not send money for airtime."
+  },
+  data: {
+    title: "Mobile Data", icon: "◉", status: "Planned",
+    details: "A G U DIGITAL is preparing mobile data bundle purchases.",
+    features: ["Supported mobile networks", "Data bundle options", "Order and delivery records", "Supported countries"],
+    availability: "This service is not yet connected to a live data provider.",
+    notice: "Data purchases are currently unavailable. Do not send money for data."
   },
   bills: {
-    title: "Bills & Utilities", icon: "ϟ", status: "Planned",
-    details: "The platform is preparing a secure utility payment service for supported countries.",
-    features: ["Electricity bill payments", "Cable and television subscriptions", "Customer and meter verification", "Payment references", "Transaction receipts"],
-    availability: "No live electricity or television payment provider is connected yet.",
+    title: "Bills", icon: "ϟ", status: "Planned",
+    details: "The platform is preparing secure utility bill payments.",
+    features: ["Electricity bill payments", "Meter and customer verification", "Payment references", "Transaction receipts"],
+    availability: "No live electricity payment provider is connected yet.",
     notice: "Bill payments are not available at this stage."
+  },
+  tv: {
+    title: "TV Subscription", icon: "▣", status: "Planned",
+    details: "The platform is preparing television subscription payments.",
+    features: ["Supported TV providers", "Package selection", "Smart-card or decoder verification", "Payment receipts"],
+    availability: "No live television subscription provider is connected yet.",
+    notice: "TV subscriptions are not available at this stage."
   },
   education: {
     title: "Education PINs", icon: "▣", status: "Planned",
@@ -53,16 +67,16 @@ const SERVICES = {
   crypto: {
     title: "Crypto Dashboard", icon: "₿", status: "Test phase",
     details: "This section is intended for cryptocurrency market information and controlled testing.",
-    features: ["Cryptocurrency market information", "Supported asset reference information", "Test-phase wallet tools", "Transaction history design", "Future provider integration"],
-    availability: "The crypto section is in its test phase. Live cryptocurrency deposits, conversions, withdrawals and transfers are not enabled.",
-    notice: "This dashboard does not currently accept cryptocurrency deposits or execute live crypto transactions."
+    features: ["Cryptocurrency market information", "Supported asset research", "Test tools when enabled"],
+    availability: "Real crypto deposits, custody, transfers and conversion are not enabled.",
+    notice: "Do not send cryptocurrency to this platform."
   },
   globalpayments: {
     title: "Global Payments", icon: "⇄", status: "Planned",
-    details: "The international payments service is being designed around supported currencies, countries and regulated payment providers.",
-    features: ["International payment options", "Supported currency information", "Future currency conversion", "Payment records", "International provider integrations"],
-    availability: "International payment providers have not yet been activated.",
-    notice: "International transfers and payments are not available yet."
+    details: "The platform is planning supported international payment options.",
+    features: ["Supported payment corridors", "Currency information", "Payment records", "International service availability"],
+    availability: "No live global payment provider is connected yet.",
+    notice: "Global payments are not currently available."
   }
 };
 
@@ -179,45 +193,22 @@ function closeServicePanel() {
   if (previousFocusedElement?.focus) previousFocusedElement.focus();
   previousFocusedElement = null;
 }
-function identifyService(card) {
-  const title = card.querySelector("b")?.textContent?.trim().toLowerCase();
-  const map = {
-    "airtime & data":"airtime", "bills & utilities":"bills",
-    "education pins":"education", "gift cards":"giftcards",
-    "crypto dashboard":"crypto", "global payments":"globalpayments"
-  };
-  return title ? map[title] || null : null;
-}
 function configureServiceCards() {
   const grid = $("servicesGrid");
   if (!grid) return;
-  grid.querySelectorAll(".service-card").forEach(card => {
-    const key = identifyService(card);
-    if (!key) return;
-    card.dataset.service = key;
-    card.setAttribute("role", "button");
-    card.setAttribute("tabindex", "0");
-    card.setAttribute("aria-label", `Open ${SERVICES[key].title} information`);
-    card.classList.add("agu-clickable-service");
-    card.style.cursor = "pointer";
+  grid.querySelectorAll(".service-pill").forEach(button => {
+    const key = button.dataset.service;
+    if (!SERVICES[key]) return;
+    button.setAttribute("aria-label", `Open ${SERVICES[key].title} information`);
   });
 }
 const serviceGrid = $("servicesGrid");
 if (serviceGrid) {
   serviceGrid.addEventListener("click", event => {
-    const card = event.target.closest(".service-card");
-    if (!card || !serviceGrid.contains(card)) return;
-    const key = card.dataset.service || identifyService(card);
-    if (key) openServicePanel(key, card);
-  });
-  serviceGrid.addEventListener("keydown", event => {
-    const card = event.target.closest(".service-card");
-    if (!card || !serviceGrid.contains(card)) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      const key = card.dataset.service || identifyService(card);
-      if (key) openServicePanel(key, card);
-    }
+    const button = event.target.closest(".service-pill");
+    if (!button || !serviceGrid.contains(button)) return;
+    const key = button.dataset.service;
+    if (key && SERVICES[key]) openServicePanel(key, button);
   });
 }
 
@@ -341,10 +332,11 @@ async function loadProfile(user) {
     console.error("Profile loading error:", error);
     return;
   }
-  if (data?.full_name) {
-    $("userName").textContent = data.full_name;
-    $("avatar").textContent = data.full_name.trim().charAt(0).toUpperCase();
-  }
+  const fullName = data?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Customer";
+  const firstName = fullName.trim().split(/\s+/)[0] || "Customer";
+  $("userName").textContent = firstName;
+  $("profileFullName").textContent = fullName;
+  $("avatar").textContent = firstName.charAt(0).toUpperCase();
 }
 
 // ---------------- FUNDING DIALOG ----------------
@@ -641,10 +633,12 @@ async function loadDashboard(user) {
   const email = user.email || "";
   const metadataName = user.user_metadata?.full_name || "";
 
+  const fullName = metadataName || email.split("@")[0] || "Customer";
+  const firstName = fullName.trim().split(/\s+/)[0] || "Customer";
   $("userEmail").textContent = email;
-  $("userName").textContent = metadataName || email.split("@")[0] || "Member";
-  $("avatar").textContent =
-    ($("userName").textContent.trim().charAt(0) || "A").toUpperCase();
+  $("profileFullName").textContent = fullName;
+  $("userName").textContent = firstName;
+  $("avatar").textContent = firstName.charAt(0).toUpperCase();
 
   $("walletBalance").textContent = money(0);
   $("transactionCount").textContent = "0";
@@ -666,6 +660,53 @@ async function loadDashboard(user) {
     console.error("Dashboard error:", error);
   }
 }
+
+// ---------------- PROFILE MENU AND DASHBOARD ADVERTISING ----------------
+const profileToggle = $("profileToggle");
+const profileMenu = $("profileMenu");
+profileToggle?.addEventListener("click", () => {
+  const opening = profileMenu.classList.contains("hidden");
+  profileMenu.classList.toggle("hidden", !opening);
+  profileToggle.setAttribute("aria-expanded", String(opening));
+});
+document.addEventListener("click", event => {
+  if (profileMenu && !profileMenu.contains(event.target) && !profileToggle?.contains(event.target)) {
+    profileMenu.classList.add("hidden");
+    profileToggle?.setAttribute("aria-expanded", "false");
+  }
+});
+document.querySelectorAll("[data-profile-action]").forEach(button => {
+  button.addEventListener("click", () => {
+    const messages = {
+      settings: "Settings are not available yet.",
+      security: "Security management is not available yet. Your sign-in remains protected by Supabase Authentication.",
+      edit: "Profile modification is not available yet.",
+      personal: "Personal information management is not available yet."
+    };
+    window.alert(messages[button.dataset.profileAction] || "This option is not available yet.");
+    profileMenu?.classList.add("hidden");
+    profileToggle?.setAttribute("aria-expanded", "false");
+  });
+});
+const adMessages = [
+  "Your digital world, connected in one place.",
+  "A G U DIGITAL — one dashboard for everyday digital services.",
+  "Explore a simpler way to manage your digital account.",
+  "One world. One wallet. Unlimited possibilities."
+];
+let adIndex = 0;
+function rotateDashboardAd() {
+  const text = $("adBannerText");
+  if (!text) return;
+  const banner = $("adBanner");
+  banner?.classList.add("ad-fade");
+  window.setTimeout(() => {
+    adIndex = (adIndex + 1) % adMessages.length;
+    text.textContent = adMessages[adIndex];
+    banner?.classList.remove("ad-fade");
+  }, 250);
+}
+window.setInterval(rotateDashboardAd, 4000);
 
 // ---------------- LOGIN ----------------
 $("loginForm").addEventListener("submit", async event => {
