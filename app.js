@@ -621,6 +621,15 @@ async function retryFundingVerification(reference) {
    finally{button.disabled=false;button.textContent="Verify and submit account";showLoading(false);}
  });
  if($("customerBankRefresh"))$("customerBankRefresh").addEventListener("click",refreshCustomerBankAccounts);
+ if($("customerBankDemo"))$("customerBankDemo").addEventListener("click",async()=>{
+   const button=$("customerBankDemo");button.disabled=true;button.textContent="Creating demo…";showLoading(true);
+   try{
+     const data=await bankRequest({action:"demo_submit"});
+     bankMessage(data.message||"Demo record created.");
+     await refreshCustomerBankAccounts();
+   }catch(error){bankMessage(error.message||"Demo submission failed.",true);}
+   finally{button.disabled=false;button.textContent="Create fictional demo submission";showLoading(false);}
+ });
 
 // ---------------- DASHBOARD ----------------
 async function loadDashboard(user) {
