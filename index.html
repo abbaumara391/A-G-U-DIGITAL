@@ -7,10 +7,10 @@
   <meta name="description" content="A G U DIGITAL — One world. One wallet. Unlimited possibilities.">
   <title>A G U DIGITAL</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="styles.css?v=20261223-avatar1">
+  <link rel="stylesheet" href="styles.css?v=20261223-crypto1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261223-avatar1"></script>
+  <script defer src="app.js?v=20261223-crypto1"></script>
 <script defer src="bank-admin.js"></script>
 </head>
 <body>
@@ -207,6 +207,13 @@
             <h3 id="cryptoFormTitle">Sandbox deposit</h3>
             <p id="cryptoFormHint">Create a simulated deposit to test the portfolio. No blockchain transaction is created.</p>
             <form id="cryptoActionForm">
+              <div id="cryptoDepositModeField">
+                <label for="cryptoDepositMode">Deposit balance preference</label>
+                <select id="cryptoDepositMode">
+                  <option value="retain">Keep crypto in my separate crypto balance</option>
+                  <option value="convert">Convert to NGN wallet (not enabled in sandbox)</option>
+                </select>
+              </div>
               <label for="cryptoAsset">Asset</label>
               <select id="cryptoAsset" required>
                 <option>BTC</option><option>ETH</option><option>USDT</option><option>BNB</option><option>SOL</option><option>LTC</option>
