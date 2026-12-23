@@ -1,5 +1,5 @@
 // ==========================================
-// A G U GLOBAL DIGITAL
+// A G U DIGITAL
 // SUPABASE CONFIGURATION
 // ==========================================
 
@@ -9,9 +9,9 @@
 window.AGU_CONFIG = {
 
   SUPABASE_URL:
-    "https://dcpmyqublawhchyrciyp.supabase.co",
+    "https://hltlwfnnzcqujdsvufuk.supabase.co",
 
   SUPABASE_PUBLISHABLE_KEY:
-    "sb_publishable_TIyRVRovzPp4wwlVwONmWw_fHDrs6oA"
+    "sb_publishable_iKbBnk2mwE7iM8X3BjQ46A_XovQeQFd"
 
 };
