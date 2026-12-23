@@ -150,12 +150,7 @@
           </div>
         </article>
 
-        <article class="mini-stat">
-          <span class="stat-icon">↗</span>
-          <small>Transactions</small>
-          <strong id="transactionCount">0</strong>
-          <span class="muted">Recorded activity</span>
-        </article>
+        <span id="transactionCount" class="hidden">0</span>
 
       </div>
 
@@ -178,14 +173,14 @@
           <button class="service-pill" type="button" data-service="giftcards"><span>◇</span><b>Gift Cards</b></button>
           <button class="service-pill" type="button" data-service="crypto"><span>₿</span><b>Crypto Dashboard</b></button>
           <button class="service-pill" type="button" data-service="globalpayments"><span>⇄</span><b>Global Payments</b></button>
-          <button class="service-pill utility-shortcut" type="button" data-scroll-target="transactionHistory"><span>↗</span><b>Transactions</b></button>
-          <button class="service-pill utility-shortcut" type="button" data-scroll-target="bankVerification"><span>⌂</span><b>Bank Verification</b></button>
+          <button class="service-pill utility-shortcut" type="button" data-panel-target="transactionHistory" aria-controls="transactionHistory" aria-expanded="false"><span>↗</span><b>Transactions</b></button>
+          <button class="service-pill utility-shortcut" type="button" data-panel-target="bankVerification" aria-controls="bankVerification" aria-expanded="false"><span>⌂</span><b>Bank Verification</b></button>
         </div>
       </section>
 
       <!-- CUSTOMER BANK ACCOUNT VERIFICATION -->
-      <section id="bankVerification" class="section-block bank-account-section">
-        <div class="section-heading"><div><div class="eyebrow">ACCOUNT SECURITY</div><h2>Bank account verification</h2></div><span class="coming-tag">Provider verification</span></div>
+      <section id="bankVerification" class="section-block bank-account-section hidden account-detail-panel" aria-hidden="true">
+        <div class="section-heading"><div><div class="eyebrow">ACCOUNT SECURITY</div><h2>Bank account verification</h2></div><button class="btn btn-ghost panel-close" type="button" data-panel-close="bankVerification">Close</button></div>
         <div class="bank-account-card">
           <p class="muted">Add a Nigerian bank account in your own name or one you are authorised to use. The provider checks the account name before submission. Only the final four digits are retained by A G U DIGITAL.</p>
           <form id="customerBankForm" class="bank-account-form">
@@ -205,12 +200,13 @@
       </section>
 
       <!-- TRANSACTION HISTORY -->
-      <section id="transactionHistory" class="section-block">
+      <section id="transactionHistory" class="section-block hidden account-detail-panel" aria-hidden="true">
         <div class="section-heading">
           <div>
             <div class="eyebrow">YOUR ACCOUNT</div>
             <h2>Recent transactions</h2>
           </div>
+          <button class="btn btn-ghost panel-close" type="button" data-panel-close="transactionHistory">Close</button>
         </div>
 
         <div class="table-wrap">
