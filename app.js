@@ -594,9 +594,11 @@ async function retryFundingVerification(reference) {
      const digits=document.createElement("p");digits.textContent="Account ending •••• "+account.account_last4;
      const status=document.createElement("span");status.className="customer-bank-status";status.textContent=account.status==="pending"?"Pending administrator review":account.status==="verified"?"Verified":"Rejected";
      const environment=document.createElement("small");environment.textContent="Verification environment: "+String(account.verification_environment||"unknown").toUpperCase();
-     const date=document.createElement("small");date.textContent=new Date(account.submitted_at).toLocaleString();
+     const date=document.createElement("small");date.textContent="Submitted: "+new Date(account.submitted_at).toLocaleString();
      card.append(title,name,digits,status,environment,date);
-     if(account.review_reason){const reason=document.createElement("p");reason.textContent="Review note: "+account.review_reason;card.appendChild(reason);}
+     if(account.reviewed_at){const reviewed=document.createElement("small");reviewed.textContent="Reviewed: "+new Date(account.reviewed_at).toLocaleString();card.appendChild(reviewed);}
+     if(account.status!=="pending"){const outcome=document.createElement("p");outcome.textContent=account.status==="verified"?"Review outcome: Approved":"Review outcome: Rejected";card.appendChild(outcome);}
+     if(account.review_reason){const reason=document.createElement("p");reason.textContent="Administrator review reason: "+account.review_reason;card.appendChild(reason);}
      host.appendChild(card);
    });
  }
