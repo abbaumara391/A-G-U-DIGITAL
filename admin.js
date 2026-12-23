@@ -358,7 +358,60 @@ $("auditSearchForm").addEventListener("submit",event=>{event.preventDefault();au
 $("auditPrevious").addEventListener("click",()=>{auditOffset=Math.max(0,auditOffset-auditLimit);loadAuditRecords();});
 $("auditNext").addEventListener("click",()=>{if(auditOffset+auditLimit<auditTotal){auditOffset+=auditLimit;loadAuditRecords();}});
 
-async function init() {
+
+async function loadBankAccounts() {
+  const button=$("bankRefreshButton"); button.disabled=true; loading(true);
+  try {
+    const {data,error}=await db.functions.invoke("agu-admin-bank-verification",{body:{action:"list",status:$("bankStatusFilter").value,limit:50,offset:0}});
+    if(error||!data?.success) throw new Error(data?.message||error?.message||"Bank verification queue could not be loaded.");
+    renderBankAccounts(data.accounts||[]);
+    message("Bank verification records loaded. Withdrawals remain disabled.",false);
+  } catch(err) {
+    $("bankResults").textContent=err.message||"Could not load bank accounts.";
+    message(err.message||"Could not load bank accounts.");
+  } finally {button.disabled=false;loading(false);}
+}
+function renderBankAccounts(accounts) {
+  const host=$("bankResults"); host.replaceChildren();
+  if(!accounts.length){const p=document.createElement("p");p.className="customer-empty";p.textContent="No bank accounts found in this queue. Customer bank-account submission and provider verification are not yet connected.";host.appendChild(p);return;}
+  accounts.forEach(account=>{
+    const card=document.createElement("section");card.className="bank-record";
+    const title=document.createElement("strong");title.textContent=safeText(account.customer?.full_name,"Customer") + " · " + safeText(account.bank_name);
+    const detail=document.createElement("p");detail.textContent="Account name: "+safeText(account.account_name)+" · Account ending: •••• "+safeText(account.account_last4)+" · Bank code: "+safeText(account.bank_code);
+    const phone=document.createElement("p");phone.textContent="Customer phone: "+safeText(account.customer?.phone)+" · Submitted: "+formatDate(account.submitted_at);
+    const status=document.createElement("p");status.className="bank-status";status.textContent="Status: "+safeText(account.status)+" · Provider confirmed: "+(account.provider_verified?"Yes":"No");
+    card.append(title,detail,phone,status);
+    if(account.verification_provider||account.verification_reference){
+      const provider=document.createElement("p");provider.textContent="Provider: "+safeText(account.verification_provider)+" · Reference: "+safeText(account.verification_reference);card.appendChild(provider);
+    }
+    if(account.review_reason){const reason=document.createElement("p");reason.textContent="Review note: "+account.review_reason;card.appendChild(reason);}
+    if(account.status==="pending"){
+      const actions=document.createElement("div");actions.className="bank-actions";
+      const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";approve.disabled=!account.provider_verified;
+      approve.title=account.provider_verified?"Approve provider-confirmed account":"Approval unavailable until provider confirmation";
+      approve.addEventListener("click",()=>reviewBankAccount(account.id,"verified"));
+      const reject=document.createElement("button");reject.type="button";reject.textContent="Reject";reject.addEventListener("click",()=>reviewBankAccount(account.id,"rejected"));
+      actions.append(approve,reject);card.appendChild(actions);
+    }
+    host.appendChild(card);
+  });
+}
+async function reviewBankAccount(accountId,decision) {
+  const reason=window.prompt(decision==="verified"?"Enter the reason for approving this provider-confirmed account (at least 8 characters):":"Enter the reason for rejecting this bank account (at least 8 characters):");
+  if(reason===null)return;
+  if(reason.trim().length<8){message("Please provide a review reason of at least 8 characters.");return;}
+  loading(true);
+  try{
+    const {data,error}=await db.functions.invoke("agu-admin-bank-verification",{body:{action:"review",account_id:accountId,decision,reason:reason.trim()}});
+    if(error||!data?.success)throw new Error(data?.message||error?.message||"Bank account review failed.");
+    message(data.message||"Bank account review saved.",false);
+    await loadBankAccounts();
+  }catch(err){message(err.message||"Bank account review failed.");}
+  finally{loading(false);}
+}
+$("bankRefreshButton").addEventListener("click",loadBankAccounts);
+$("bankStatusFilter").addEventListener("change",loadBankAccounts);
+\nasync function init() {
   if (!db) { authView(); message("Supabase configuration is missing."); return; }
   loading(true);
   try {
