@@ -812,3 +812,8 @@ th {
 .service-pill.utility-shortcut{background:linear-gradient(145deg,#e9f7f2,#dceeff 70%,#fff);border-color:#9ecbbd}
 .service-pill.utility-shortcut span{background:linear-gradient(145deg,#c6f2df,#b8dcff);box-shadow:inset 0 2px 4px rgba(255,255,255,.9),0 3px 6px rgba(8,66,92,.12)}
 #bankVerification,#transactionHistory{scroll-margin-top:18px}
+
+/* Account details are opened from their matching round dashboard shortcuts */
+.account-detail-panel{scroll-margin-top:20px}
+.account-detail-panel.hidden{display:none!important}
+.panel-close{flex:none;padding:10px 15px}
