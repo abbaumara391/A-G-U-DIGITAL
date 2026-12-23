@@ -74,8 +74,7 @@ async function startMfaFlow() {
   qrImage.style.cssText = "display:block;width:min(260px,100%);height:auto;margin:0 auto;image-rendering:pixelated;background:#fff;padding:12px;border-radius:12px";
   qrImage.src = enrolled.totp.qr_code;
   qr.appendChild(qrImage);
-  $("adminSecret").textContent = "Manual setup key: " + enrolled.totp.secret;
-  message("Scan the QR code with your authenticator app, then enter the generated code to activate mandatory MFA.", false);
+  message("One-time setup only: scan the QR code, then enter the six-digit code. Future sign-ins will show only the six-digit verification field.", false);
 }
 $("adminLoginForm").addEventListener("submit", async event => {
   event.preventDefault();
