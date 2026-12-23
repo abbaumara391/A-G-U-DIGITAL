@@ -10,7 +10,6 @@
 const config = window.AGU_CONFIG || {};
 const $ = id => document.getElementById(id);
 const loading = $("loading");
-const AGU_ADMIN_ID = "4df784df-05a3-48ec-94b6-6ce6d5ae5a09";
 
 const clientReady = Boolean(
   window.supabase &&
@@ -348,59 +347,6 @@ async function loadProfile(user) {
   }
 }
 
-// ---------------- ADMIN IMPORTS ----------------
-async function adminSession() {
-  const { data, error } = await db.auth.getSession();
-  if (error || !data.session) {
-    alert("Please sign in again.");
-    return null;
-  }
-  if (data.session.user.id !== AGU_ADMIN_ID) {
-    alert("Administrator access required.");
-    return null;
-  }
-  return data.session;
-}
-async function importGlobalCountries() {
-  const session = await adminSession();
-  if (!session) return;
-  if (!confirm("Import the global country catalogue into AGU staging? No countries or services will be activated.")) return;
-  showLoading(true);
-  try {
-    const { data, error } = await db.functions.invoke("agu-import-countries", { body: {} });
-    if (error) throw error;
-    if (!data?.success) throw new Error(data?.error || "Country import was unsuccessful.");
-    alert(`Country import successful!\n\nImported: ${data.imported}\nCountries activated: No\nServices activated: No`);
-    if ($("countryImportStatus")) $("countryImportStatus").textContent = `Imported ${data.imported} records · staging only`;
-  } catch (error) {
-    console.error("Country import error:", error);
-    alert(error.message || "Unable to complete the country import.");
-  } finally { showLoading(false); }
-}
-async function importGlobalCurrencies() {
-  const session = await adminSession();
-  if (!session) return;
-  if (!confirm("Import global currency reference records into staging? Production currencies and ECO will not be activated.")) return;
-  showLoading(true);
-  try {
-    const { data, error } = await db.functions.invoke("agu-import-currencies", { body: {} });
-    if (error) throw error;
-    if (!data?.success) throw new Error(data?.error || "Currency import was unsuccessful.");
-    alert(`Currency import successful!\n\nImported: ${data.imported}\nProduction updated: No\nECO activated: No`);
-    if ($("currencyImportStatus")) $("currencyImportStatus").textContent = `Imported ${data.imported} records · staging only`;
-  } catch (error) {
-    console.error("Currency import error:", error);
-    alert(error.message || "Unable to complete currency import.");
-  } finally { showLoading(false); }
-}
-$("importCountriesBtn")?.addEventListener("click", importGlobalCountries);
-$("importCurrenciesBtn")?.addEventListener("click", importGlobalCurrencies);
-
-function configureAdminPanel(user) {
-  const panel = $("adminPanel");
-  if (panel) panel.classList.toggle("hidden", user.id !== AGU_ADMIN_ID);
-}
-
 // ---------------- FUNDING DIALOG ----------------
 let fundingFocusReturn = null;
 function setFundingMessage(message, type = "") {
@@ -615,7 +561,6 @@ async function retryFundingVerification(reference) {
 // ---------------- DASHBOARD ----------------
 async function loadDashboard(user) {
   showDashboard();
-  configureAdminPanel(user);
 
   const email = user.email || "";
   const metadataName = user.user_metadata?.full_name || "";
