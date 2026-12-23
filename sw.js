@@ -3,7 +3,7 @@
 // SERVICE WORKER V3
 // ==========================================
 
-const CACHE_NAME = "agu-digital-v7-crypto-sandbox";
+const CACHE_NAME = "agu-digital-v8-bank-colors";
 
 const APP_FILES = [
 "./",
