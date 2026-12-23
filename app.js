@@ -558,7 +558,70 @@ async function retryFundingVerification(reference) {
   }
 }
 
-// ---------------- DASHBOARD ----------------
+
+ // ---------------- CUSTOMER BANK ACCOUNT VERIFICATION ----------------
+ const bankFunction = "customer-bank-verification";
+ function bankMessage(text, error=false) {
+   const el=$("customerBankMessage"); if(!el)return;
+   el.textContent=text; el.classList.toggle("error",error); el.classList.toggle("success",!error);
+ }
+ async function bankRequest(body) {
+   const {data:{session}}=await db.auth.getSession();
+   if(!session?.access_token) throw new Error("Your session expired. Sign in again.");
+   const {data,error}=await db.functions.invoke(bankFunction,{body});
+   if(error||!data?.success) throw new Error(data?.message||error?.message||"Bank verification request failed.");
+   return data;
+ }
+ async function loadCustomerBanks() {
+   const select=$("customerBankSelect"); if(!select)return;
+   try {
+     const data=await bankRequest({action:"banks"});
+     select.replaceChildren(new Option("Select your bank",""));
+     data.banks.forEach(bank=>select.add(new Option(bank.name,bank.code)));
+   } catch(error) {
+     select.replaceChildren(new Option("Bank list unavailable — retry later",""));
+     bankMessage(error.message||"Could not load supported banks.",true);
+   }
+ }
+ function renderCustomerBankAccounts(accounts) {
+   const host=$("customerBankAccounts"); if(!host)return;
+   host.replaceChildren();
+   if(!accounts.length){const p=document.createElement("p");p.className="muted";p.textContent="You have not submitted any bank accounts.";host.appendChild(p);return;}
+   accounts.forEach(account=>{
+     const card=document.createElement("article");card.className="customer-bank-record";
+     const title=document.createElement("strong");title.textContent=account.bank_name;
+     const name=document.createElement("p");name.textContent=account.account_name;
+     const digits=document.createElement("p");digits.textContent="Account ending •••• "+account.account_last4;
+     const status=document.createElement("span");status.className="customer-bank-status";status.textContent=account.status==="pending"?"Pending administrator review":account.status==="verified"?"Verified":"Rejected";
+     const date=document.createElement("small");date.textContent=new Date(account.submitted_at).toLocaleString();
+     card.append(title,name,digits,status,date);
+     if(account.review_reason){const reason=document.createElement("p");reason.textContent="Review note: "+account.review_reason;card.appendChild(reason);}
+     host.appendChild(card);
+   });
+ }
+ async function refreshCustomerBankAccounts() {
+   try {const data=await bankRequest({action:"list"});renderCustomerBankAccounts(data.accounts||[]);}
+   catch(error){bankMessage(error.message||"Could not load your bank accounts.",true);}
+ }
+ const bankForm=$("customerBankForm");
+ if(bankForm) bankForm.addEventListener("submit",async event=>{
+   event.preventDefault();
+   const button=$("customerBankSubmit");
+   const bank_code=$("customerBankSelect").value;
+   const account_number=$("customerBankNumber").value.replace(/\\s/g,"");
+   const consent=$("customerBankConsent").checked;
+   if(!bank_code||!consent||!/^\\d{10}$/.test(account_number)){bankMessage("Select a bank, enter a valid 10-digit account number and confirm authorisation.",true);return;}
+   button.disabled=true;button.textContent="Verifying account…";showLoading(true);
+   try{
+     const data=await bankRequest({action:"resolve_submit",bank_code,account_number,consent});
+     $("customerBankNumber").value="";$("customerBankConsent").checked=false;
+     bankMessage(data.message||"Account submitted for review.");
+     await refreshCustomerBankAccounts();
+   }catch(error){bankMessage(error.message||"Account verification failed.",true);}
+   finally{button.disabled=false;button.textContent="Verify and submit account";showLoading(false);}
+ });
+ if($("customerBankRefresh"))$("customerBankRefresh").addEventListener("click",refreshCustomerBankAccounts);
+\n// ---------------- DASHBOARD ----------------
 async function loadDashboard(user) {
   showDashboard();
 
