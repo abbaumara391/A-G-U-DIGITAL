@@ -1,8 +1,8 @@
-# A G U GLOBAL DIGITAL
+# A G U DIGITAL
 
 ### ONE WORLD. ONE WALLET. UNLIMITED POSSIBILITIES.
 
-Welcome to A G U GLOBAL DIGITAL, an independent international digital services platform project.
+Welcome to A G U DIGITAL, an independent international digital services platform project.
 
 Our vision is to build a secure platform connecting customers, digital services, payments and financial technology.
 
@@ -144,7 +144,7 @@ Customer deposits must not be accepted until the payment infrastructure, securit
 
 ## PROJECT IDENTITY
 
-A G U GLOBAL DIGITAL
+A G U DIGITAL
 
 ONE WORLD. ONE WALLET. UNLIMITED POSSIBILITIES.
 
