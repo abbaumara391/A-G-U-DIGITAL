@@ -19,10 +19,10 @@
       <div class="admin-mark">AGU</div>
       <p class="eyebrow">SECURE ADMINISTRATION</p>
       <h1>Administrator sign-in</h1>
-      <p class="muted">A separate administrator account and authenticator code are required. Customer accounts cannot enter this dashboard.</p>
+      <p class="muted">Enter your dedicated administrator ID and password. A current authenticator code is also required. Customer accounts cannot enter this dashboard.</p>
       <form id="adminLoginForm">
-        <label>Email address<input id="adminEmail" type="email" autocomplete="username" required></label>
-        <label>Password<input id="adminPassword" type="password" autocomplete="current-password" required></label>
+        <label>Administrator ID<input id="adminId" type="text" inputmode="text" autocomplete="username" maxlength="11" pattern="AGU[0-9]{8}" placeholder="AGU09833871" required></label>
+        <label>Password<input id="adminPassword" type="password" autocomplete="current-password" minlength="8" required></label>
         <button class="btn btn-primary full" type="submit">Continue securely</button>
       </form>
       <form id="adminMfaForm" class="hidden">
@@ -33,7 +33,7 @@
       </form>
       <section id="adminEnroll" class="hidden">
         <h2>Set up authenticator</h2>
-        <p class="muted">Scan this QR code with Google Authenticator, Microsoft Authenticator or another TOTP app. Then enter the generated code to activate MFA.</p>
+        <p class="muted">Scan this QR code with Google Authenticator, Microsoft Authenticator or another TOTP app. Then enter the generated code to activate mandatory MFA.</p>
         <div id="adminQr" class="admin-qr"></div>
         <p id="adminSecret" class="admin-secret"></p>
         <form id="adminEnrollForm">
@@ -49,7 +49,7 @@
         <div><p class="eyebrow">A G U DIGITAL</p><h1>Administrator dashboard</h1><p class="muted" id="adminIdentity"></p></div>
         <button id="adminLogout" class="btn btn-ghost" type="button">Sign out</button>
       </div>
-      <div class="admin-alert"><strong>Restricted access active.</strong> This page is displayed only after administrator role verification and MFA (AAL2). Every privileged operation must also be checked by its server-side function.</div>
+      <div class="admin-alert"><strong>Restricted access active.</strong> The dashboard is displayed only after server-side administrator role verification and MFA (AAL2). Privileged operations must also be checked by their own server-side functions.</div>
       <div class="admin-grid">
         <article class="admin-tile"><span>🌍</span><h2>Country catalogue</h2><p>Import and review country reference data. Imports must not activate countries or services.</p><button id="adminImportCountries" class="btn btn-primary" type="button" disabled>Import countries</button><small>Awaiting secure Edge Function deployment</small></article>
         <article class="admin-tile"><span>💱</span><h2>Currency catalogue</h2><p>Import currency reference data without activating currencies or ECO.</p><button id="adminImportCurrencies" class="btn btn-primary" type="button" disabled>Import currencies</button><small>Awaiting secure Edge Function deployment</small></article>
