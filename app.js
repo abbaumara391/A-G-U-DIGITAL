@@ -202,6 +202,12 @@ function configureServiceCards() {
     button.setAttribute("aria-label", `Open ${SERVICES[key].title} information`);
   });
 }
+document.querySelectorAll("[data-scroll-target]").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = $(button.dataset.scrollTarget);
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+});
 const serviceGrid = $("servicesGrid");
 if (serviceGrid) {
   serviceGrid.addEventListener("click", event => {
