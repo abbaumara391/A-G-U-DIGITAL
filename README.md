@@ -51,7 +51,7 @@ The current repository is published using GitHub Pages. Preserve the repository'
 
 ## Release notes
 
-- Rebranded the browser application and PWA from A G U GLOBAL DIGITAL to A G U DIGITAL.
-- Migrated wallet-funding frontend calls from Paystack function names to the existing Flutterwave sandbox functions.
+- Completed A G U DIGITAL browser application and PWA branding.
+- Migrated wallet-funding frontend calls from the previous gateway endpoints to the existing Flutterwave sandbox functions.
 - Bumped the service-worker cache namespace to `agu-digital-v4`.
 - Preserved bank-management scripts and wallet data structures.
