@@ -1,6 +1,6 @@
 // ==========================================
-// A G U GLOBAL DIGITAL — APPLICATION ENGINE
-// Paystack wallet funding integration (TEST MODE)
+// A G U DIGITAL — APPLICATION ENGINE
+// Flutterwave wallet funding integration (SANDBOX)
 // Existing authentication, wallet overview, admin imports
 // and service navigation preserved.
 // ==========================================
@@ -25,7 +25,7 @@ const db = clientReady
 const SERVICES = {
   airtime: {
     title: "Airtime & Data", icon: "▤", status: "Planned",
-    details: "A G U GLOBAL DIGITAL is preparing an international mobile recharge service.",
+    details: "A G U DIGITAL is preparing an international mobile recharge service.",
     features: ["Mobile airtime top-ups", "Mobile data bundles", "Supported mobile networks", "Order and delivery records", "International coverage where providers are available"],
     availability: "This service is not yet connected to a live airtime provider.",
     notice: "Purchases are currently unavailable. Do not send money for airtime or data."
@@ -138,7 +138,7 @@ function createServicePanel() {
     <div class="agu-service-dialog">
       <button type="button" class="agu-service-close" aria-label="Close service information">&times;</button>
       <div class="agu-service-icon" id="aguServiceIcon"></div>
-      <div class="eyebrow">A G U GLOBAL DIGITAL</div>
+      <div class="eyebrow">A G U DIGITAL</div>
       <h2 id="aguServiceTitle"></h2>
       <span class="agu-service-status" id="aguServiceStatus"></span>
       <p id="aguServiceDescription"></p>
@@ -411,7 +411,7 @@ function setFundingMessage(message, type = "") {
 }
 function openFundingPanel() {
   fundingFocusReturn = document.activeElement;
-  setFundingMessage("Enter the amount you want to test. Checkout will open on Paystack.");
+  setFundingMessage("Enter the amount you want to fund. Flutterwave Sandbox checkout will open securely.");
   $("fundingOverlay").classList.remove("hidden");
   document.body.classList.add("agu-funding-open");
   $("fundingAmount").focus();
@@ -455,43 +455,44 @@ async function startWalletFunding() {
   const button = $("startFundingBtn");
   button.disabled = true;
   button.textContent = "Preparing secure checkout…";
-  setFundingMessage("Connecting to Paystack Test Mode. Please wait.");
+  setFundingMessage("Preparing secure Flutterwave Sandbox checkout. Please wait.");
 
   try {
     const { data: sessionData, error: sessionError } = await db.auth.getSession();
     const session = sessionData?.session;
     if (sessionError || !session?.user) throw new Error("Your session has expired. Sign in again.");
 
-    const { data, error } = await db.functions.invoke("paystack-initialize", {
+    const { data, error } = await db.functions.invoke("flutterwave-initialize", {
       body: { amount }
     });
 
-    if (error) throw new Error(error.message || "Could not initialize Paystack checkout.");
-    if (!data?.success || !data.authorization_url || !data.reference) {
+    if (error) throw new Error(error.message || "Could not initialize Flutterwave checkout.");
+    if (!data?.success || !data.checkout_url || !data.reference) {
       throw new Error(data?.message || "The payment provider did not return a valid checkout session.");
     }
 
     sessionStorage.setItem("agu_pending_funding_reference", data.reference);
-    setFundingMessage("Secure checkout is ready. Redirecting to Paystack…", "success");
-    window.location.assign(data.authorization_url);
+    setFundingMessage("Secure checkout is ready. Redirecting to Flutterwave…", "success");
+    window.location.assign(data.checkout_url);
   } catch (error) {
     console.error("Wallet funding initialization failed:", error);
     setFundingMessage(error.message || "Unable to start checkout. Please try again.", "error");
     button.disabled = false;
-    button.textContent = "Continue to Paystack Test Checkout";
+    button.textContent = "Continue to Flutterwave Sandbox Checkout";
   }
 }
 $("startFundingBtn")?.addEventListener("click", startWalletFunding);
-// ---------------- PAYSTACK RETURN VERIFICATION ----------------
+// ---------------- FLUTTERWAVE RETURN VERIFICATION ----------------
 function getReturnedPaymentReference() {
   const params = new URLSearchParams(window.location.search);
-  return params.get("reference") || params.get("trxref") || "";
+  return params.get("tx_ref") || params.get("reference") || params.get("trxref") || "";
 }
 
 function clearPaymentQuery() {
   try {
     const url = new URL(window.location.href);
     url.searchParams.delete("reference");
+    url.searchParams.delete("tx_ref");
     url.searchParams.delete("trxref");
     url.searchParams.delete("status");
     window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
@@ -508,7 +509,7 @@ async function verifyReturnedFunding() {
 
   const pending = sessionStorage.getItem("agu_pending_funding_reference");
 
-  if (!/^AGU[a-f0-9]{32}$/.test(reference)) {
+  if (!/^AGU-FLW-[0-9a-f-]{36}$/i.test(reference)) {
     openFundingPanel();
     setFundingMessage("The returned payment reference is not recognised. No wallet credit was made.", "error");
     return true;
@@ -532,7 +533,7 @@ async function verifyReturnedFunding() {
       throw new Error("Your sign-in session is missing. Sign in again before checking this payment.");
     }
 
-    const { data, error } = await db.functions.invoke("paystack-verify", {
+    const { data, error } = await db.functions.invoke("flutterwave-verify", {
       body: { reference }
     });
 
@@ -553,7 +554,7 @@ async function verifyReturnedFunding() {
     $("cancelFundingBtn").textContent = "Close";
 
   } catch (error) {
-    console.error("Paystack verification failed:", error);
+    console.error("Flutterwave verification failed:", error);
 
     setFundingMessage(
       `${error.message || "Verification failed."} No wallet credit is confirmed by this page. Keep this reference for support: ${reference}`,
@@ -581,7 +582,7 @@ async function retryFundingVerification(reference) {
       throw new Error("Please sign in again before retrying.");
     }
 
-    const { data, error } = await db.functions.invoke("paystack-verify", {
+    const { data, error } = await db.functions.invoke("flutterwave-verify", {
       body: { reference }
     });
 
