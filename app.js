@@ -640,24 +640,29 @@ async function retryFundingVerification(reference) {
    return data;
  }
  let customerBankOptions = [];
- function filterCustomerBanks() {
-   const select=$("customerBankSelect"), search=$("customerBankSearch");
-   if(!select)return;
-   const query=(search?.value||"").trim().toLowerCase();
-   const current=select.value;
-   const filtered=customerBankOptions.filter(bank=>bank.name.toLowerCase().includes(query));
-   select.replaceChildren(new Option(query ? (filtered.length ? "Choose a matching bank" : "No matching bank found") : "Select your bank",""));
-   filtered.forEach(bank=>select.add(new Option(bank.name,bank.code)));
-   if(filtered.some(bank=>bank.code===current))select.value=current;
+ function renderBankPicker(){
+   const query=($("customerBankSearch")?.value||"").trim().toLowerCase();
+   const matches=customerBankOptions.filter(b=>b.name.toLowerCase().includes(query));
+   const frequentNames=["palmpay","access bank","first bank","moniepoint","opay","united bank for africa","uba"];
+   const frequent=frequentNames.map(n=>customerBankOptions.find(b=>b.name.toLowerCase().includes(n))).filter(Boolean).filter((b,i,a)=>a.findIndex(x=>x.code===b.code)===i);
+   $("bankFrequentlySection").classList.toggle("hidden",!!query||!frequent.length);
+   const f=$("bankFrequentlyList");f.replaceChildren();frequent.forEach(b=>{const btn=document.createElement("button");btn.type="button";btn.className="bank-frequent-item";btn.textContent=b.name;btn.addEventListener("click",()=>chooseBank(b));f.appendChild(btn);});
+   const host=$("bankPickerList");host.replaceChildren();
+   if(!matches.length){const empty=document.createElement("p");empty.className="bank-picker-empty";empty.textContent="No matching bank found";host.appendChild(empty);}
+   let last="";matches.sort((a,b)=>a.name.localeCompare(b.name)).forEach(b=>{const letter=/^[A-Za-z]/.test(b.name)?b.name[0].toUpperCase():"#";if(letter!==last){const h=document.createElement("div");h.className="bank-picker-letter";h.id="bank-letter-"+letter;h.textContent=letter;host.appendChild(h);last=letter;}const row=document.createElement("button");row.type="button";row.className="bank-picker-row";row.textContent=b.name;row.addEventListener("click",()=>chooseBank(b));host.appendChild(row);});
+   const alpha=$("bankAlphabet");alpha.replaceChildren();if(!query){("#ABCDEFGHIJKLMNOPQRSTUVWXYZ").split("").forEach(letter=>{const btn=document.createElement("button");btn.type="button";btn.textContent=letter;btn.addEventListener("click",()=>document.getElementById("bank-letter-"+letter)?.scrollIntoView({block:"start",behavior:"smooth"}));alpha.appendChild(btn);});} 
  }
- $("customerBankSearch")?.addEventListener("input",filterCustomerBanks);
- async function loadCustomerBanks(){const select=$("customerBankSelect");if(!select)return;try{const data=await bankRequest({action:"banks"});customerBankOptions=(data.banks||[]).map(b=>({name:String(b.name),code:String(b.code)}));filterCustomerBanks();}catch(error){customerBankOptions=[];select.replaceChildren(new Option("Bank list unavailable — retry later",""));bankMessage(error.message||"Could not load supported banks.",true);}}
+ function chooseBank(bank){const select=$("customerBankSelect");select.value=bank.code;$("bankPickerSelected").textContent=bank.name;closeBankPicker();scheduleBankNameResolution();}
+ function openBankPicker(){$("bankPickerOverlay").classList.remove("hidden");$("bankPickerOverlay").setAttribute("aria-hidden","false");$("customerBankSearch").value="";renderBankPicker();setTimeout(()=>$("customerBankSearch").focus(),80);}
+ function closeBankPicker(){$("bankPickerOverlay").classList.add("hidden");$("bankPickerOverlay").setAttribute("aria-hidden","true");}
+ $("bankPickerOpen")?.addEventListener("click",openBankPicker);$("bankPickerBack")?.addEventListener("click",closeBankPicker);$("customerBankSearch")?.addEventListener("input",renderBankPicker);
+ async function loadCustomerBanks(){const select=$("customerBankSelect");if(!select)return;try{const data=await bankRequest({action:"banks"});customerBankOptions=(data.banks||[]).map(b=>({name:String(b.name),code:String(b.code)}));renderBankPicker();}catch(error){customerBankOptions=[];select.replaceChildren(new Option("Bank list unavailable — retry later",""));bankMessage(error.message||"Could not load supported banks.",true);}}
  let bankResolveTimer=null,bankResolveSequence=0,resolvedBankName="";
  function bankResolveStatus(message,error=false){const el=$("customerBankResolveStatus");if(el){el.textContent=message;el.classList.toggle("error",error);el.classList.toggle("success",!error);}}
  function clearResolvedBankName(){resolvedBankName="";$("customerBankResolvedName")?.classList.add("hidden");$("customerBankResolvedNameText").textContent="";}
  async function resolveCustomerBankName(){const bankCode=$("customerBankSelect")?.value||"",account=$("customerBankNumber")?.value.replace(/\s/g,"")||"";clearResolvedBankName();const seq=++bankResolveSequence;if(!bankCode||!/^[0-9]{10}$/.test(account)){bankResolveStatus("Select a bank and enter all 10 account-number digits.");return;}if(!$("customerBankConsent")?.checked){bankResolveStatus("Confirm the account-lookup authorisation to check the name.");return;}bankResolveStatus("Checking account name with the verification provider…");try{const result=await bankRequest({action:"resolve_only",bank_code:bankCode,account_number:account});if(seq!==bankResolveSequence)return;resolvedBankName=result.account_name;$("customerBankResolvedNameText").textContent=result.account_name;$("customerBankResolvedName").classList.remove("hidden");bankResolveStatus("Account name returned by the verification provider.");}catch(error){if(seq===bankResolveSequence)bankResolveStatus(error.message||"Account name could not be verified.",true);}}
  function scheduleBankNameResolution(){clearTimeout(bankResolveTimer);clearResolvedBankName();bankResolveTimer=setTimeout(resolveCustomerBankName,450);}
- $("customerBankNumber")?.addEventListener("input",scheduleBankNameResolution);$("customerBankSelect")?.addEventListener("change",scheduleBankNameResolution);$("customerBankConsent")?.addEventListener("change",scheduleBankNameResolution);
+ $("customerBankNumber")?.addEventListener("input",scheduleBankNameResolution);$("customerBankConsent")?.addEventListener("change",scheduleBankNameResolution);
  function renderCustomerBankAccounts(accounts) {
    const host=$("customerBankAccounts"); if(!host)return;
    host.replaceChildren();
