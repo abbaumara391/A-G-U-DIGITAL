@@ -7,10 +7,10 @@
   <meta name="description" content="A G U DIGITAL — One world. One wallet. Unlimited possibilities.">
   <title>A G U DIGITAL</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="styles.css?v=20261223-crypto1">
+  <link rel="stylesheet" href="styles.css?v=20261223-banksearch1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261223-crypto1"></script>
+  <script defer src="app.js?v=20261223-banksearch1"></script>
 <script defer src="bank-admin.js"></script>
 </head>
 <body>
@@ -259,7 +259,9 @@
         <div class="bank-account-card">
           <p class="muted">Add a Nigerian bank account in your own name or one you are authorised to use. The provider checks the account name before submission. Only the final four digits are retained by A G U DIGITAL.</p>
           <form id="customerBankForm" class="bank-account-form">
-            <label for="customerBankSelect">Bank</label>
+            <label for="customerBankSearch">Search bank name</label>
+            <input id="customerBankSearch" type="search" autocomplete="off" placeholder="Type bank name e.g. Access, First, Zenith">
+            <label for="customerBankSelect">Select bank</label>
             <select id="customerBankSelect" required><option value="">Loading supported banks…</option></select>
             <label for="customerBankNumber">10-digit account number</label>
             <input id="customerBankNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]{10}" placeholder="Enter account number" required>
