@@ -1,9 +1,9 @@
 // ==========================================
-// A G U GLOBAL DIGITAL
+// A G U DIGITAL
 // SERVICE WORKER V3
 // ==========================================
 
-const CACHE_NAME = "agu-global-digital-v3";
+const CACHE_NAME = "agu-digital-v4";
 
 const APP_FILES = [
 "./",
@@ -29,7 +29,7 @@ caches.keys().then(cacheNames =>
 Promise.all(
 cacheNames
 .filter(name =>
-name.startsWith("agu-global-digital-") &&
+name.startsWith("agu-digital-") &&
 name !== CACHE_NAME
 )
 .map(name => caches.delete(name))

@@ -2,150 +2,56 @@
 
 ### ONE WORLD. ONE WALLET. UNLIMITED POSSIBILITIES.
 
-Welcome to A G U DIGITAL, an independent international digital services platform project.
+A G U DIGITAL is an international digital-services platform under controlled development.
 
-Our vision is to build a secure platform connecting customers, digital services, payments and financial technology.
+## Current frontend
 
----
+- Responsive authentication and customer dashboard
+- Supabase authentication and profile handling
+- NGN wallet overview and transaction history
+- Flutterwave hosted checkout integration in **sandbox/testing mode**
+- Customer bank-account management and administrator review modules
+- Progressive Web App support
 
-## PROJECT FEATURES
+## Payment status
 
-### Customer Accounts
-- Account registration
-- Secure login
-- Customer profiles
-- Wallet dashboard
-- Transaction history
+Flutterwave is the configured wallet-funding provider. The Supabase project currently registers Flutterwave as `environment=sandbox` and `status=testing`.
 
-### Digital Services
-- Airtime
-- Data bundles
-- Electricity payments
-- Cable television
-- Airtime PIN vending
-- Educational examination PINs
-- Gift cards
+The frontend calls these authenticated Supabase Edge Functions:
 
-### Financial Services
-- Wallet funding
-- Withdrawals
-- Currency conversion
-- International payments
-- Supported cryptocurrency services
+- `flutterwave-initialize` — creates a server-side payment attempt and hosted checkout.
+- `flutterwave-verify` — independently verifies the provider transaction and asks the database's atomic wallet-posting routine to complete the deposit.
+- `flutterwave-webhook` — validates the webhook hash and records the notification. It does not independently credit wallets.
 
-### Business Management
-- Agent and reseller accounts
-- Referral system
-- Commission management
-- Administrative dashboard
-- Transaction monitoring
-- Service pricing management
+Wallet crediting must remain server-side and idempotent. Never credit a wallet based only on a browser redirect or unverified webhook payload.
 
----
+**Do not accept live customer deposits until Flutterwave live credentials, webhook configuration, production approval, security checks and end-to-end tests have been completed.** The sandbox status is not a live-money activation.
 
-## CURRENT DEVELOPMENT STATUS
+## Supabase project
 
-The first application foundation includes:
+Project reference: `hltlwfnnzcqujdsvufuk`
 
-- Responsive website interface
-- Supabase authentication
-- Customer registration
-- Customer login
-- Wallet database connection
-- Transaction history interface
-- Service listing interface
-- Progressive Web App foundation
+The frontend configuration contains only the Supabase URL and publishable key. Never commit any Supabase secret/service-role key, Flutterwave secret key, webhook hash, database password or private cryptographic key.
 
-IMPORTANT:
+Required server-side secret names used by the inspected functions:
 
-The platform is currently under development.
+- `FLW_SECRET_KEY`
+- `FLW_WEBHOOK_SECRET_HASH`
+- `AGU_SUPABASE_SECRET_KEY`
 
-Live airtime delivery, bill payments, cryptocurrency transactions, deposits, withdrawals and payment processing are NOT activated.
+Do not put secret values in frontend files or share them in chat.
 
-Do not send money to this platform.
+## Existing wallet and bank functionality
 
----
+Keep the existing wallet tables, ledger, transaction records, bank account verification, audit history and disabled withdrawal controls intact during this migration. Withdrawal initiation must remain disabled until its provider, controls and regulatory requirements are reviewed.
 
-## PROJECT FILES
+## Hosting
 
-| File | Purpose |
-|---|---|
-| index.html | Main application interface |
-| styles.css | Application design |
-| config.js | Supabase configuration |
-| app.js | Application logic |
-| manifest.json | PWA configuration |
-| sw.js | Service worker |
-| README.md | Project documentation |
+The current repository is published using GitHub Pages. Preserve the repository's existing deployment configuration and Supabase authentication redirect URLs.
 
----
+## Release notes
 
-## TECHNOLOGY
-
-- HTML
-- CSS
-- JavaScript
-- Supabase
-- GitHub Pages
-
----
-
-## DEPLOYMENT
-
-To publish the frontend using GitHub Pages:
-
-1. Open repository Settings.
-2. Open Pages.
-3. Select Deploy from a branch.
-4. Select the main branch.
-5. Select the root folder.
-6. Save.
-
-Wait for GitHub Pages to publish the website.
-
----
-
-## SUPABASE CONFIGURATION
-
-Open Supabase:
-
-Authentication → URL Configuration
-
-Configure:
-
-- Site URL
-- Redirect URLs
-
-Add your published GitHub Pages address.
-
-Test registration, email confirmation and login.
-
----
-
-## SECURITY
-
-The Supabase publishable key is intended for browser use.
-
-NEVER expose:
-
-- Supabase service-role keys
-- Database passwords
-- Secret API keys
-- Payment provider credentials
-- Private cryptocurrency keys
-
-All financial operations must use trusted server-side functions.
-
-Wallet credits and debits must be validated through secure ledger operations.
-
-Customer deposits must not be accepted until the payment infrastructure, security controls and applicable legal requirements have been completed.
-
----
-
-## PROJECT IDENTITY
-
-A G U DIGITAL
-
-ONE WORLD. ONE WALLET. UNLIMITED POSSIBILITIES.
-
-Independent project.
+- Completed A G U DIGITAL browser application and PWA branding.
+- Migrated wallet-funding frontend calls from the previous gateway endpoints to the existing Flutterwave sandbox functions.
+- Bumped the service-worker cache namespace to `agu-digital-v4`.
+- Preserved bank-management scripts and wallet data structures.
