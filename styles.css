@@ -899,3 +899,26 @@ th {
 .bank-resolved-name{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid rgba(37,190,130,.45);border-radius:12px;background:rgba(37,190,130,.09);margin:10px 0}
 .bank-resolved-name small{font-size:.7rem;letter-spacing:.08em;color:#53d6a0;font-weight:700}
 .bank-resolved-name strong{font-size:1rem;color:var(--text,#fff);overflow-wrap:anywhere}
+
+/* Native-style full-screen searchable bank picker */
+.bank-picker-open{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 16px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(5,20,38,.55);color:inherit;text-align:left;font:inherit}
+.bank-native-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.bank-picker-overlay{position:fixed;inset:0;z-index:9999;background:#fff;color:#20213b}
+.bank-picker-screen{height:100%;display:flex;flex-direction:column;background:#fff;color:#20213b}
+.bank-picker-header{height:72px;flex:none;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #eee;font-size:20px}
+.bank-picker-header button{border:0;background:none;color:#20213b;font-size:36px;line-height:1;padding:0 4px}
+.bank-picker-search{margin:14px 24px 20px;padding:0 16px;height:52px;display:flex;align-items:center;gap:12px;border-radius:28px;background:#f4f4f8;color:#9293a0}
+.bank-picker-search span{font-size:28px}
+.bank-picker-search input{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#20213b!important;width:100%;font-size:17px}
+.bank-frequently-section{flex:none}
+.bank-picker-section-title,.bank-picker-letter{background:#f4f4f8;padding:10px 26px;color:#777986;font-size:15px}
+.bank-frequently-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:18px 18px 22px}
+.bank-frequent-item{border:0;background:#fff;color:#24243d;min-height:74px;padding:8px 4px;font-size:13px;overflow-wrap:anywhere}
+.bank-picker-directory{position:relative;flex:1;min-height:0;overflow:hidden}
+.bank-picker-list{height:100%;overflow-y:auto;padding-right:34px}
+.bank-picker-letter{scroll-margin-top:0}
+.bank-picker-row{width:100%;min-height:68px;padding:14px 28px;border:0;border-bottom:1px solid #f0f0f0;background:#fff;color:#25253d;text-align:left;font-size:17px}
+.bank-picker-empty{padding:30px;text-align:center;color:#777}
+.bank-alphabet{position:absolute;right:5px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;width:22px}
+.bank-alphabet button{border:0;background:none;color:#33344d;font-size:11px;padding:0}
+@media(max-width:420px){.bank-frequently-grid{gap:3px;padding:14px 10px}.bank-frequent-item{font-size:12px}.bank-picker-row{min-height:62px}}
