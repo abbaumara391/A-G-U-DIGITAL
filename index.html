@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=20261223-bank1"></script>
 <script defer src="bank-withdrawals.js"></script>
 <script defer src="withdrawal-ui.js"></script>
 <script defer src="bank-admin.js"></script>
@@ -228,6 +228,25 @@
             <small>Supported international payment options</small>
             <span class="service-state">Planned</span>
           </article>
+        </div>
+      </section>
+
+      <!-- CUSTOMER BANK ACCOUNT VERIFICATION -->
+      <section class="section-block bank-account-section">
+        <div class="section-heading"><div><div class="eyebrow">ACCOUNT SECURITY</div><h2>Bank account verification</h2></div><span class="coming-tag">Provider verification</span></div>
+        <div class="bank-account-card">
+          <p class="muted">Add a Nigerian bank account in your own name or one you are authorised to use. The provider checks the account name before submission. Only the final four digits are retained by A G U DIGITAL.</p>
+          <form id="customerBankForm" class="bank-account-form">
+            <label for="customerBankSelect">Bank</label>
+            <select id="customerBankSelect" required><option value="">Loading supported banks…</option></select>
+            <label for="customerBankNumber">10-digit account number</label>
+            <input id="customerBankNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]{10}" placeholder="Enter account number" required>
+            <label class="bank-consent"><input id="customerBankConsent" type="checkbox" required> I confirm I own this account or am authorised to submit it for verification.</label>
+            <button id="customerBankSubmit" class="btn btn-primary" type="submit">Verify and submit account</button>
+          </form>
+          <div id="customerBankMessage" class="bank-customer-message" role="status" aria-live="polite">Your account details are not loaded until you submit this form.</div>
+          <div class="bank-customer-list"><h3>My submitted bank accounts</h3><button id="customerBankRefresh" class="btn btn-secondary" type="button">Refresh accounts</button><div id="customerBankAccounts"><p class="muted">No accounts loaded.</p></div></div>
+          <p class="bank-safety-note">Bank verification does not activate withdrawals. Withdrawals remain disabled.</p>
         </div>
       </section>
 
