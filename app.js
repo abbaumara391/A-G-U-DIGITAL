@@ -621,7 +621,8 @@ async function retryFundingVerification(reference) {
    finally{button.disabled=false;button.textContent="Verify and submit account";showLoading(false);}
  });
  if($("customerBankRefresh"))$("customerBankRefresh").addEventListener("click",refreshCustomerBankAccounts);
-\n// ---------------- DASHBOARD ----------------
+
+// ---------------- DASHBOARD ----------------
 async function loadDashboard(user) {
   showDashboard();
 
@@ -637,6 +638,8 @@ async function loadDashboard(user) {
   $("transactionCount").textContent = "0";
   showEmptyTransactions();
   configureServiceCards();
+  loadCustomerBanks();
+  refreshCustomerBankAccounts();
 
   try {
     await loadProfile(user);
