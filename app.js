@@ -639,13 +639,26 @@ async function retryFundingVerification(reference) {
    if(error||!data?.success) throw new Error(data?.message||error?.message||"Bank verification request failed.");
    return data;
  }
+ let customerBankOptions = [];
+ function filterCustomerBanks() {
+   const select=$("customerBankSelect"), search=$("customerBankSearch");
+   if(!select)return;
+   const query=(search?.value||"").trim().toLowerCase();
+   const current=select.value;
+   const filtered=customerBankOptions.filter(bank=>bank.name.toLowerCase().includes(query));
+   select.replaceChildren(new Option(query ? (filtered.length ? "Choose a matching bank" : "No matching bank found") : "Select your bank",""));
+   filtered.forEach(bank=>select.add(new Option(bank.name,bank.code)));
+   if(filtered.some(bank=>bank.code===current))select.value=current;
+ }
+ $("customerBankSearch")?.addEventListener("input",filterCustomerBanks);
  async function loadCustomerBanks() {
    const select=$("customerBankSelect"); if(!select)return;
    try {
      const data=await bankRequest({action:"banks"});
-     select.replaceChildren(new Option("Select your bank",""));
-     data.banks.forEach(bank=>select.add(new Option(bank.name,bank.code)));
+     customerBankOptions=(data.banks||[]).map(bank=>({name:String(bank.name),code:String(bank.code)}));
+     filterCustomerBanks();
    } catch(error) {
+     customerBankOptions=[];
      select.replaceChildren(new Option("Bank list unavailable — retry later",""));
      bankMessage(error.message||"Could not load supported banks.",true);
    }
