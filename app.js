@@ -611,9 +611,9 @@ async function retryFundingVerification(reference) {
    event.preventDefault();
    const button=$("customerBankSubmit");
    const bank_code=$("customerBankSelect").value;
-   const account_number=$("customerBankNumber").value.replace(/\\s/g,"");
+   const account_number=$("customerBankNumber").value.replace(/\s/g,"");
    const consent=$("customerBankConsent").checked;
-   if(!bank_code||!consent||!/^\\d{10}$/.test(account_number)){bankMessage("Select a bank, enter a valid 10-digit account number and confirm authorisation.",true);return;}
+   if(!bank_code||!consent||!/^[0-9]{10}$/.test(account_number)){bankMessage("Select a bank, enter a valid 10-digit account number and confirm authorisation.",true);return;}
    button.disabled=true;button.textContent="Verifying account…";showLoading(true);
    try{
      const data=await bankRequest({action:"resolve_submit",bank_code,account_number,consent});
