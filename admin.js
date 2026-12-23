@@ -9,7 +9,7 @@ const db = ready ? window.supabase.createClient(config.SUPABASE_URL, config.SUPA
 let pendingFactorId = null;
 let customerOffset = 0;
 const customerLimit = 25;
-let customerTotal = 0;
+let customerTotal = 0;\nlet auditOffset = 0;\nlet auditTotal = 0;\nconst auditLimit = 30;
 
 function message(text, error = true) {
   const el = $("adminMessage");
@@ -309,7 +309,52 @@ $("customerNext").addEventListener("click", () => {
   }
 });
 
-async function init() {
+
+function renderAuditRecords(records) {
+  const host = $("auditResults"); host.replaceChildren();
+  if (!records.length) { const p=document.createElement("p"); p.className="customer-empty"; p.textContent="No matching audit records."; host.appendChild(p); return; }
+  records.forEach(record => {
+    const item=document.createElement("article"); item.className="audit-record";
+    const top=document.createElement("div"); top.className="audit-record-top";
+    const action=document.createElement("strong"); action.textContent=safeText(record.action);
+    const date=document.createElement("small"); date.textContent=formatDate(record.created_at);
+    top.append(action,date); item.appendChild(top);
+    const description=document.createElement("p"); description.textContent=safeText(record.reason);
+    item.appendChild(description);
+    const meta=document.createElement("dl"); meta.className="audit-meta";
+    const values=[
+      ["Administrator",record.metadata?.admin_id || record.actor_user_id],
+      ["Target",record.target_table ? record.target_table + (record.target_id ? " · "+record.target_id : "") : "—"]
+    ];
+    values.forEach(([label,value])=>{const dt=document.createElement("dt");dt.textContent=label;const dd=document.createElement("dd");dd.textContent=safeText(value);meta.append(dt,dd);});
+    item.appendChild(meta); host.appendChild(item);
+  });
+}
+async function loadAuditRecords() {
+  if (!db) return message("Supabase configuration is unavailable.");
+  const button=$("auditSearchButton"); button.disabled=true;
+  $("auditPrevious").disabled=true; $("auditNext").disabled=true; loading(true);
+  try {
+    const {data,error}=await db.functions.invoke("agu-admin-audit",{body:{
+      search:$("auditSearch").value.trim(),action:$("auditAction").value,
+      limit:auditLimit,offset:auditOffset
+    }});
+    if(error || !data?.success) throw new Error(data?.message || error?.message || "Audit lookup failed.");
+    auditTotal=data.total||0; renderAuditRecords(data.records||[]);
+    const page=Math.floor(auditOffset/auditLimit)+1, pages=Math.max(1,Math.ceil(auditTotal/auditLimit));
+    $("auditPageInfo").textContent="Page "+page+" of "+pages+" · "+auditTotal+" records";
+    $("auditPrevious").disabled=auditOffset<=0;
+    $("auditNext").disabled=auditOffset+auditLimit>=auditTotal;
+    message("Audit records loaded. This access has also been recorded.",false);
+  } catch(err) {
+    $("auditResults").textContent=err.message || "Audit lookup failed.";
+    message(err.message || "Audit lookup failed.");
+  } finally {button.disabled=false;loading(false);}
+}
+$("auditSearchForm").addEventListener("submit",event=>{event.preventDefault();auditOffset=0;loadAuditRecords();});
+$("auditPrevious").addEventListener("click",()=>{auditOffset=Math.max(0,auditOffset-auditLimit);loadAuditRecords();});
+$("auditNext").addEventListener("click",()=>{if(auditOffset+auditLimit<auditTotal){auditOffset+=auditLimit;loadAuditRecords();}});
+\nasync function init() {
   if (!db) { authView(); message("Supabase configuration is missing."); return; }
   loading(true);
   try {
