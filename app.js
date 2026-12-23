@@ -593,8 +593,9 @@ async function retryFundingVerification(reference) {
      const name=document.createElement("p");name.textContent=account.account_name;
      const digits=document.createElement("p");digits.textContent="Account ending •••• "+account.account_last4;
      const status=document.createElement("span");status.className="customer-bank-status";status.textContent=account.status==="pending"?"Pending administrator review":account.status==="verified"?"Verified":"Rejected";
+     const environment=document.createElement("small");environment.textContent="Verification environment: "+String(account.verification_environment||"unknown").toUpperCase();
      const date=document.createElement("small");date.textContent=new Date(account.submitted_at).toLocaleString();
-     card.append(title,name,digits,status,date);
+     card.append(title,name,digits,status,environment,date);
      if(account.review_reason){const reason=document.createElement("p");reason.textContent="Review note: "+account.review_reason;card.appendChild(reason);}
      host.appendChild(card);
    });
