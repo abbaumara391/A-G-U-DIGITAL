@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261223-3"></script>
-  <script defer src="admin.js?v=20261223-3"></script>
+  <script src="config.js?v=20261223-5"></script>
+  <script defer src="admin.js?v=20261223-5"></script>
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -32,10 +32,9 @@
         <button class="btn btn-primary full" type="submit">Verify and open dashboard</button>
       </form>
       <section id="adminEnroll" class="hidden">
-        <h2>Set up authenticator</h2>
-        <p class="muted">Scan this QR code with Google Authenticator, Microsoft Authenticator or another TOTP app. Then enter the generated code to activate mandatory MFA.</p>
+        <h2>One-time authenticator activation</h2>
+        <p class="muted">Scan this QR code with your authenticator app. Enter its current six-digit code below to activate your account. This setup screen will not appear again after successful activation.</p>
         <div id="adminQr" class="admin-qr"></div>
-        <p id="adminSecret" class="admin-secret"></p>
         <form id="adminEnrollForm">
           <label>Six-digit verification code<input id="adminEnrollCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
           <button class="btn btn-primary full" type="submit">Activate authenticator</button>
