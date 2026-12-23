@@ -153,6 +153,28 @@ $("adminLogout").addEventListener("click", async () => {
   try { await db.auth.signOut(); pendingFactorId = null; authView(); }
   finally { loading(false); }
 });
+async function runCatalogueImport(functionName, buttonId) {
+  const button = $(buttonId);
+  if (!db || !button) return;
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = "Importing…";
+  loading(true);
+  try {
+    const { data, error } = await db.functions.invoke(functionName, { body: {} });
+    if (error || !data?.success) throw new Error(data?.message || error?.message || "Import failed.");
+    message(data.message + (data.imported !== undefined ? " Countries inserted: " + data.imported + "." : "") + (data.currencies !== undefined ? " Currencies inserted: " + data.currencies + "; country-currency links: " + data.country_currency_links + "." : ""), false);
+  } catch (err) {
+    message(err.message || "Import failed.");
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+    loading(false);
+  }
+}
+$("adminImportCountries").addEventListener("click", () => runCatalogueImport("agu-import-countries", "adminImportCountries"));
+$("adminImportCurrencies").addEventListener("click", () => runCatalogueImport("agu-import-currencies", "adminImportCurrencies"));
+
 async function init() {
   if (!db) { authView(); message("Supabase configuration is missing."); return; }
   loading(true);
