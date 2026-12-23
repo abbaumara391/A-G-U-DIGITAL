@@ -358,19 +358,59 @@ async function loadWallet(userId) {
   }
 }
 
-// ---------------- PROFILE ----------------
+// ---------------- PROFILE AND PROFILE PHOTO ----------------
+function renderAvatar(path, fallback = "A") {
+  const avatar = $("avatar");
+  if (!avatar) return;
+  avatar.replaceChildren();
+  if (path && db) {
+    const { data } = db.storage.from("avatars").getPublicUrl(path);
+    const img = document.createElement("img");
+    img.src = data.publicUrl + "?v=" + encodeURIComponent(path);
+    img.alt = "Profile picture";
+    img.className = "profile-avatar-image";
+    img.onerror = () => { img.remove(); avatar.textContent = fallback; };
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent = fallback;
+  }
+}
 async function loadProfile(user) {
   const { data, error } = await db.from("profiles")
     .select("full_name").eq("id", user.id).maybeSingle();
-  if (error) {
-    console.error("Profile loading error:", error);
-    return;
-  }
+  if (error) console.error("Profile loading error:", error);
   const fullName = data?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Customer";
   const firstName = fullName.trim().split(/\s+/)[0] || "Customer";
   $("userName").textContent = firstName;
   $("profileFullName").textContent = fullName;
-  $("avatar").textContent = firstName.charAt(0).toUpperCase();
+  renderAvatar(user.user_metadata?.avatar_path, firstName.charAt(0).toUpperCase());
+}
+async function uploadProfilePicture(file) {
+  if (!db) throw new Error("Profile picture storage is not connected.");
+  const { data: authData, error: authError } = await db.auth.getUser();
+  if (authError || !authData.user) throw new Error("Please sign in again before uploading.");
+  const user = authData.user;
+  const allowed = { "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp" };
+  if (!file || !allowed[file.type]) throw new Error("Choose a JPG, PNG or WEBP image.");
+  if (file.size > 2 * 1024 * 1024) throw new Error("Your picture must be 2 MB or smaller.");
+  const oldPath = user.user_metadata?.avatar_path || null;
+  const path = user.id + "/avatar-" + Date.now() + "." + allowed[file.type];
+  const { error: uploadError } = await db.storage.from("avatars").upload(path, file, {
+    cacheControl: "3600", contentType: file.type, upsert: false
+  });
+  if (uploadError) throw uploadError;
+  const { error: metadataError } = await db.auth.updateUser({
+    data: { ...user.user_metadata, avatar_path: path }
+  });
+  if (metadataError) {
+    await db.storage.from("avatars").remove([path]);
+    throw metadataError;
+  }
+  renderAvatar(path, (user.user_metadata?.full_name || user.email || "A").trim().charAt(0).toUpperCase());
+  if (oldPath && oldPath !== path) {
+    const { error: removeError } = await db.storage.from("avatars").remove([oldPath]);
+    if (removeError) console.warn("Old profile image cleanup failed:", removeError.message);
+  }
 }
 
 // ---------------- FUNDING DIALOG ----------------
@@ -672,7 +712,7 @@ async function loadDashboard(user) {
   $("userEmail").textContent = email;
   $("profileFullName").textContent = fullName;
   $("userName").textContent = firstName;
-  $("avatar").textContent = firstName.charAt(0).toUpperCase();
+  renderAvatar(user.user_metadata?.avatar_path, firstName.charAt(0).toUpperCase());
 
   $("walletBalance").textContent = money(0);
   $("transactionCount").textContent = "0";
@@ -698,6 +738,29 @@ async function loadDashboard(user) {
 // ---------------- PROFILE MENU AND DASHBOARD ADVERTISING ----------------
 const profileToggle = $("profileToggle");
 const profileMenu = $("profileMenu");
+const avatarUploadButton = $("uploadAvatarBtn");
+const avatarFileInput = $("avatarFileInput");
+avatarUploadButton?.addEventListener("click", () => avatarFileInput?.click());
+avatarFileInput?.addEventListener("change", async () => {
+  const file = avatarFileInput.files?.[0];
+  if (!file) return;
+  avatarUploadButton.disabled = true;
+  avatarUploadButton.textContent = "Uploading picture…";
+  try {
+    await uploadProfilePicture(file);
+    avatarUploadButton.textContent = "Change profile picture";
+    profileMenu?.classList.add("hidden");
+    profileToggle?.setAttribute("aria-expanded", "false");
+    window.alert("Your profile picture has been updated.");
+  } catch (error) {
+    console.error("Profile picture upload failed:", error);
+    window.alert(error.message || "Could not upload your profile picture. Please try again.");
+    avatarUploadButton.textContent = "Change profile picture";
+  } finally {
+    avatarUploadButton.disabled = false;
+    avatarFileInput.value = "";
+  }
+});
 profileToggle?.addEventListener("click", () => {
   const opening = profileMenu.classList.contains("hidden");
   profileMenu.classList.toggle("hidden", !opening);
