@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="admin.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=20261223-12"></script>
-  <script defer src="admin.js?v=20261223-12"></script>
+  <script src="config.js?v=20261223-13"></script>
+  <script defer src="admin.js?v=20261223-13"></script>
 </head>
 <body class="admin-page">
   <main class="admin-shell">
@@ -70,7 +70,18 @@
           </div>
           <small>Protected server-side · MFA required · Read-only</small>
         </article>
-        <article class="admin-tile"><span>🏦</span><h2>Bank verification</h2><p>Review customer bank account verification. Customer withdrawals remain disabled.</p><small>Not yet connected</small></article>
+        <article class="admin-tile admin-bank-tile">
+          <span>🏦</span><h2>Bank verification</h2>
+          <p>Review customer-submitted bank account records. Only masked account digits are displayed. Approvals require confirmation from an approved verification provider.</p>
+          <div class="bank-warning">Withdrawals are disabled. This dashboard cannot initiate transfers or change wallet balances.</div>
+          <label for="bankStatusFilter">Account status</label>
+          <select id="bankStatusFilter">
+            <option value="pending">Pending review</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="all">All accounts</option>
+          </select>
+          <button id="bankRefreshButton" class="btn btn-primary" type="button">Load bank accounts</button>
+          <div id="bankResults" class="bank-results" aria-live="polite"><p class="customer-empty">Load the verification queue to view submitted accounts.</p></div>
+          <small>Protected server-side · MFA required · Review actions audited</small>
+        </article>
         <article class="admin-tile admin-audit-tile">
           <span>📒</span><h2>Audit records</h2>
           <p>Review administrator activity, customer-data access and catalogue imports. Records are read-only and access is audited.</p>
