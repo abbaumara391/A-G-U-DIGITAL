@@ -890,3 +890,12 @@ th {
 .crypto-history-panel table{min-width:650px}
 .crypto-compliance-note{font-size:11px;line-height:1.6;color:#7a5a20;margin:14px 2px 0}
 @media(max-width:650px){.crypto-dashboard{padding:12px}.crypto-action-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.crypto-action{padding:9px 4px}.crypto-workspace{grid-template-columns:1fr}.crypto-portfolio{align-items:flex-start}.crypto-portfolio strong{font-size:11px}}
+
+
+/* Bank selector search and provider-resolved account name */
+.bank-select-wrap{display:flex;flex-direction:column;gap:0;border:1px solid rgba(255,255,255,.16);border-radius:12px;overflow:hidden;background:rgba(5,20,38,.55)}
+.bank-select-wrap input{border:0!important;border-radius:0!important;border-bottom:1px solid rgba(255,255,255,.12)!important;background:transparent!important;box-shadow:none!important}
+.bank-select-wrap select{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.bank-resolved-name{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid rgba(37,190,130,.45);border-radius:12px;background:rgba(37,190,130,.09);margin:10px 0}
+.bank-resolved-name small{font-size:.7rem;letter-spacing:.08em;color:#53d6a0;font-weight:700}
+.bank-resolved-name strong{font-size:1rem;color:var(--text,#fff);overflow-wrap:anywhere}
