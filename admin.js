@@ -383,7 +383,7 @@ function renderBankAccounts(accounts) {
     const title=document.createElement("strong");title.textContent=safeText(account.customer?.full_name,"Customer") + " · " + safeText(account.bank_name);
     const detail=document.createElement("p");detail.textContent="Account name: "+safeText(account.account_name)+" · Account ending: •••• "+safeText(account.account_last4)+" · Bank code: "+safeText(account.bank_code);
     const phone=document.createElement("p");phone.textContent="Customer phone: "+safeText(account.customer?.phone)+" · Submitted: "+formatDate(account.submitted_at);
-    const status=document.createElement("p");status.className="bank-status";status.textContent="Status: "+safeText(account.status)+" · Provider confirmed: "+(account.provider_verified?"Yes":"No");
+    const status=document.createElement("p");status.className="bank-status";status.textContent="Status: "+safeText(account.status)+" · Provider confirmed: "+(account.provider_verified?"Yes":"No")+" · Verification environment: "+safeText(account.verification_environment,"Unknown").toUpperCase();
     card.append(title,detail,phone,status);
     if(account.verification_provider||account.verification_reference){
       const provider=document.createElement("p");provider.textContent="Provider: "+safeText(account.verification_provider)+" · Reference: "+safeText(account.verification_reference);card.appendChild(provider);
