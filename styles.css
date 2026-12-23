@@ -865,3 +865,28 @@ th {
 .profile-upload-avatar{font-weight:800;color:#087b58}
 .avatar-upload-hint{display:block;padding:0 10px 8px;color:#8392a3;font-size:10px}
 .profile-upload-avatar:disabled{opacity:.6;cursor:wait}
+
+/* A G U DIGITAL crypto sandbox dashboard */
+.crypto-dashboard{background:#f8fbff;border:1px solid #dce8f3;border-radius:18px;padding:18px}
+.crypto-environment{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 14px;border-radius:12px;background:#fff4df;border:1px solid #f0d39b;color:#78510c;font-size:12px}
+.crypto-environment strong{letter-spacing:.7px}
+.crypto-portfolio{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px;margin-top:12px;border-radius:13px;background:linear-gradient(110deg,#082746,#105b99);color:#fff}
+.crypto-portfolio div{display:grid;gap:5px}.crypto-portfolio span{font-size:9px;letter-spacing:1px;color:#b9d6ed}.crypto-portfolio strong{font-size:13px}
+.crypto-action-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:14px 0}
+.crypto-action{border:1px solid #d9e6f1;border-radius:12px;background:#fff;padding:12px 5px;display:grid;justify-items:center;gap:6px;color:#173c5e;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+.crypto-action b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e1f4eb;color:#087b58;font-size:19px}
+.crypto-action.active{border-color:#20b987;background:#effbf6;box-shadow:0 0 0 2px #20b98722}
+.crypto-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.crypto-form-panel,.crypto-assets-panel,.crypto-history-panel{background:#fff;border:1px solid #e0e9f1;border-radius:14px;padding:16px;min-width:0}
+.crypto-dashboard h3{font:800 16px Manrope;margin:0 0 8px;color:#102f4d}
+.crypto-form-panel>p{font-size:12px;line-height:1.5;color:#718096}
+.crypto-form-panel label{display:block;margin:12px 0 6px;font-size:11px;font-weight:700;color:#38516a}
+.crypto-form-panel input,.crypto-form-panel select{width:100%;padding:11px;border:1px solid #d7e2ed;border-radius:9px;background:#fff;font:13px "DM Sans",sans-serif;color:#183650}
+.crypto-message{margin-top:12px;padding:10px;border-radius:9px;background:#eef7ff;color:#24577e;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.crypto-message.error{background:#fff0f0;color:#a52e2e}.crypto-message.success{background:#eaf8f0;color:#176b45}
+.crypto-balance-row{display:grid;grid-template-columns:55px 1fr auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid #edf1f5}
+.crypto-balance-row strong{color:#123b60}.crypto-balance-row small{color:#8291a1}.crypto-balance-row b{font-size:12px;font-variant-numeric:tabular-nums}
+.crypto-history-panel{margin-top:14px}.crypto-history-panel .table-wrap{overflow-x:auto}
+.crypto-history-panel table{min-width:650px}
+.crypto-compliance-note{font-size:11px;line-height:1.6;color:#7a5a20;margin:14px 2px 0}
+@media(max-width:650px){.crypto-dashboard{padding:12px}.crypto-action-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.crypto-action{padding:9px 4px}.crypto-workspace{grid-template-columns:1fr}.crypto-portfolio{align-items:flex-start}.crypto-portfolio strong{font-size:11px}}
