@@ -858,3 +858,10 @@ th {
   .service-pill span{width:23px;height:23px;font-size:13px}
   .service-pill b{font-size:7px}
 }
+
+/* Profile photo upload */
+.profile-avatar-button .avatar{overflow:hidden;border-radius:50%}
+.profile-avatar-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile-upload-avatar{font-weight:800;color:#087b58}
+.avatar-upload-hint{display:block;padding:0 10px 8px;color:#8392a3;font-size:10px}
+.profile-upload-avatar:disabled{opacity:.6;cursor:wait}
