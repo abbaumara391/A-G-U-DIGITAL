@@ -10,20 +10,27 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261223-brand-clean1"></script>
+  <script defer src="app.js?v=20261223-dashboard-refresh1"></script>
 <script defer src="bank-admin.js"></script>
 </head>
 <body>
 <div class="app-shell">
   <header class="topbar">
-    <a class="brand" href="#">
-      <span class="brand-mark">AGU</span>
-      <span><b>A G U</b><small>DIGITAL</small></span>
-    </a>
-    <div class="top-actions">
-      <span class="status-dot">SYSTEM ONLINE</span>
-      <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Sign out</button>
+    <div class="profile-anchor">
+      <button id="profileToggle" class="profile-avatar-button" type="button" aria-label="Open profile menu" aria-expanded="false">
+        <span class="avatar" id="avatar">A</span>
+      </button>
+      <div id="profileMenu" class="profile-menu hidden">
+        <div class="profile-menu-identity"><b id="profileFullName">Customer account</b><small id="userEmail"></small></div>
+        <div class="profile-menu-row"><span>Account status</span><strong class="green-text">Active</strong></div>
+        <button class="profile-menu-item" type="button" data-profile-action="settings">Settings</button>
+        <button class="profile-menu-item" type="button" data-profile-action="security">Security</button>
+        <button class="profile-menu-item" type="button" data-profile-action="edit">Edit profile / Modification</button>
+        <button class="profile-menu-item" type="button" data-profile-action="personal">Personal information</button>
+        <button id="logoutBtn" class="profile-menu-item profile-signout hidden" type="button">Sign out</button>
+      </div>
     </div>
+    <div class="top-actions"><span class="status-dot">SYSTEM ONLINE</span></div>
   </header>
 
   <main>
@@ -109,28 +116,12 @@
       <div class="welcome-row">
         <div>
           <div class="eyebrow">YOUR CONTROL CENTRE</div>
-          <h1>Welcome, <span id="userName">Member</span></h1>
-          <p class="muted">
-            Your digital services, account and activity in one place.
-          </p>
+          <h1>Welcome to <span id="userName">Member</span></h1>
+          <div class="dashboard-ad-banner" id="adBanner" aria-live="polite">
+            <span class="ad-kicker">A G U DIGITAL</span>
+            <strong id="adBannerText">Your digital world, connected in one place.</strong>
+          </div>
         </div>
-
-        <div class="member-badge">
-          <span class="avatar" id="avatar">A</span>
-          <span>
-            <b>Customer account</b>
-            <small id="userEmail"></small>
-          </span>
-        </div>
-      </div>
-
-      <div class="notice">
-        <b>Platform status:</b>
-        Secure account and dashboard foundation is active.
-        Wallet funding is being tested through Paystack Test Mode.
-        Airtime delivery, bills, withdrawals and crypto transfers
-        are not enabled.
-        Do not send real money. Test payments have no real monetary value.
       </div>
 
       <!-- ACCOUNT SUMMARY -->
@@ -166,12 +157,6 @@
           <span class="muted">Recorded activity</span>
         </article>
 
-        <article class="mini-stat">
-          <span class="stat-icon">◎</span>
-          <small>Account status</small>
-          <strong class="green-text">Active</strong>
-          <span class="muted">Authentication connected</span>
-        </article>
       </div>
 
       <!-- DIGITAL SERVICES -->
@@ -184,48 +169,15 @@
           <span class="coming-tag">Availability varies</span>
         </div>
 
-        <div id="servicesGrid" class="services-grid">
-          <article class="service-card">
-            <span class="service-icon">▤</span>
-            <b>Airtime &amp; Data</b>
-            <small>Mobile top-ups and data bundles</small>
-            <span class="service-state">Planned</span>
-          </article>
-
-          <article class="service-card">
-            <span class="service-icon">ϟ</span>
-            <b>Bills &amp; Utilities</b>
-            <small>Electricity and TV subscriptions</small>
-            <span class="service-state">Planned</span>
-          </article>
-
-          <article class="service-card">
-            <span class="service-icon">▣</span>
-            <b>Education PINs</b>
-            <small>WAEC, NECO, JAMB and more</small>
-            <span class="service-state">Planned</span>
-          </article>
-
-          <article class="service-card">
-            <span class="service-icon">◇</span>
-            <b>Gift Cards</b>
-            <small>Digital gift card services</small>
-            <span class="service-state">Planned</span>
-          </article>
-
-          <article class="service-card">
-            <span class="service-icon">₿</span>
-            <b>Crypto Dashboard</b>
-            <small>Market information and test tools</small>
-            <span class="service-state">Test phase</span>
-          </article>
-
-          <article class="service-card">
-            <span class="service-icon">⇄</span>
-            <b>Global Payments</b>
-            <small>Supported international payment options</small>
-            <span class="service-state">Planned</span>
-          </article>
+        <div id="servicesGrid" class="service-pills">
+          <button class="service-pill" type="button" data-service="airtime"><span>▤</span><b>Airtime</b></button>
+          <button class="service-pill" type="button" data-service="data"><span>◉</span><b>Data</b></button>
+          <button class="service-pill" type="button" data-service="bills"><span>ϟ</span><b>Bills</b></button>
+          <button class="service-pill" type="button" data-service="tv"><span>▣</span><b>TV</b></button>
+          <button class="service-pill" type="button" data-service="education"><span>▧</span><b>Education PINs</b></button>
+          <button class="service-pill" type="button" data-service="giftcards"><span>◇</span><b>Gift Cards</b></button>
+          <button class="service-pill" type="button" data-service="crypto"><span>₿</span><b>Crypto Dashboard</b></button>
+          <button class="service-pill" type="button" data-service="globalpayments"><span>⇄</span><b>Global Payments</b></button>
         </div>
       </section>
 
