@@ -7,6 +7,9 @@ const db = ready ? window.supabase.createClient(config.SUPABASE_URL, config.SUPA
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "agu-admin-session-memory" }
 }) : null;
 let pendingFactorId = null;
+let customerOffset = 0;
+const customerLimit = 25;
+let customerTotal = 0;
 
 function message(text, error = true) {
   const el = $("adminMessage");
@@ -174,6 +177,137 @@ async function runCatalogueImport(functionName, buttonId) {
 }
 $("adminImportCountries").addEventListener("click", () => runCatalogueImport("agu-import-countries", "adminImportCountries"));
 $("adminImportCurrencies").addEventListener("click", () => runCatalogueImport("agu-import-currencies", "adminImportCurrencies"));
+
+function safeText(value, fallback = "—") {
+  return value === null || value === undefined || value === "" ? fallback : String(value);
+}
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+function makeCell(row, value, header = false) {
+  const cell = document.createElement(header ? "th" : "td");
+  cell.textContent = safeText(value);
+  row.appendChild(cell);
+}
+function renderCustomers(customers) {
+  const host = $("customerResults");
+  host.replaceChildren();
+  if (!customers.length) {
+    const empty = document.createElement("p");
+    empty.className = "customer-empty";
+    empty.textContent = "No matching customer records were found.";
+    host.appendChild(empty);
+    return;
+  }
+  customers.forEach(customer => {
+    const section = document.createElement("section");
+    section.className = "customer-record";
+    const heading = document.createElement("div");
+    heading.className = "customer-record-heading";
+    const title = document.createElement("strong");
+    title.textContent = safeText(customer.full_name, "Unnamed customer");
+    const created = document.createElement("small");
+    created.textContent = "Joined " + formatDate(customer.created_at);
+    heading.append(title, created);
+    section.appendChild(heading);
+    const details = document.createElement("p");
+    details.className = "customer-details";
+    details.textContent = "Phone: " + safeText(customer.phone) + " · Country: " + safeText(customer.country_code) + " · ID: " + safeText(customer.id);
+    section.appendChild(details);
+
+    const walletTitle = document.createElement("h3");
+    walletTitle.textContent = "Wallets";
+    section.appendChild(walletTitle);
+    if (!customer.wallets?.length) {
+      const noWallet = document.createElement("p");
+      noWallet.className = "customer-muted";
+      noWallet.textContent = "No wallet records.";
+      section.appendChild(noWallet);
+    } else {
+      const walletList = document.createElement("ul");
+      walletList.className = "customer-wallet-list";
+      customer.wallets.forEach(wallet => {
+        const item = document.createElement("li");
+        item.textContent = safeText(wallet.currency_code) + " " + Number(wallet.balance || 0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}) + " · " + safeText(wallet.status);
+        walletList.appendChild(item);
+      });
+      section.appendChild(walletList);
+    }
+
+    const txTitle = document.createElement("h3");
+    txTitle.textContent = "Recent transactions";
+    section.appendChild(txTitle);
+    if (!customer.recent_transactions?.length) {
+      const noTx = document.createElement("p");
+      noTx.className = "customer-muted";
+      noTx.textContent = "No transaction records.";
+      section.appendChild(noTx);
+    } else {
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "customer-table-wrap";
+      const table = document.createElement("table");
+      const head = document.createElement("tr");
+      ["Date", "Type", "Amount", "Status"].forEach(value => makeCell(head, value, true));
+      table.appendChild(head);
+      customer.recent_transactions.forEach(tx => {
+        const tr = document.createElement("tr");
+        makeCell(tr, formatDate(tx.created_at));
+        makeCell(tr, tx.service_type || tx.description);
+        makeCell(tr, safeText(tx.currency) + " " + Number(tx.amount || 0).toLocaleString());
+        makeCell(tr, tx.status);
+        table.appendChild(tr);
+      });
+      tableWrap.appendChild(table);
+      section.appendChild(tableWrap);
+    }
+    host.appendChild(section);
+  });
+}
+async function loadCustomers() {
+  if (!db) return message("Supabase configuration is unavailable.");
+  const button = $("customerSearchButton");
+  button.disabled = true;
+  $("customerPrevious").disabled = true;
+  $("customerNext").disabled = true;
+  loading(true);
+  try {
+    const { data, error } = await db.functions.invoke("agu-admin-customers", {
+      body: { search: $("customerSearch").value.trim(), limit: customerLimit, offset: customerOffset }
+    });
+    if (error || !data?.success) throw new Error(data?.message || error?.message || "Customer lookup failed.");
+    customerTotal = data.total || 0;
+    renderCustomers(data.customers || []);
+    const page = Math.floor(customerOffset / customerLimit) + 1;
+    const pages = Math.max(1, Math.ceil(customerTotal / customerLimit));
+    $("customerPageInfo").textContent = "Page " + page + " of " + pages + " · " + customerTotal + " customers";
+    $("customerPrevious").disabled = customerOffset <= 0;
+    $("customerNext").disabled = customerOffset + customerLimit >= customerTotal;
+    message("Customer records loaded. This access has been recorded in the administrator audit log.", false);
+  } catch (err) {
+    $("customerResults").textContent = err.message || "Customer lookup failed.";
+    message(err.message || "Customer lookup failed.");
+  } finally {
+    button.disabled = false;
+    loading(false);
+  }
+}
+$("customerSearchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  customerOffset = 0;
+  loadCustomers();
+});
+$("customerPrevious").addEventListener("click", () => {
+  customerOffset = Math.max(0, customerOffset - customerLimit);
+  loadCustomers();
+});
+$("customerNext").addEventListener("click", () => {
+  if (customerOffset + customerLimit < customerTotal) {
+    customerOffset += customerLimit;
+    loadCustomers();
+  }
+});
 
 async function init() {
   if (!db) { authView(); message("Supabase configuration is missing."); return; }
