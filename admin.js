@@ -415,7 +415,8 @@ async function reviewBankAccount(accountId,decision) {
 }
 $("bankRefreshButton").addEventListener("click",loadBankAccounts);
 $("bankStatusFilter").addEventListener("change",loadBankAccounts);
-\nasync function init() {
+
+async function init() {
   if (!db) { authView(); message("Supabase configuration is missing."); return; }
   loading(true);
   try {
