@@ -29,3 +29,18 @@
 .audit-meta dt{color:#64748b}.audit-meta dd{margin:0;overflow-wrap:anywhere;color:#263c52}
 .customer-search select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}
 @media(max-width:540px){.admin-audit-tile{grid-column:auto}}
+
+.admin-bank-tile{grid-column:1/-1}
+.admin-bank-tile select{display:block;width:100%;margin:8px 0 12px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:inherit}
+.admin-bank-tile>button{margin-bottom:14px}
+.bank-warning{margin:12px 0;padding:12px;border:1px solid #d9a441;border-radius:9px;background:#fff8e8;color:#815500;font-size:12px;line-height:1.5}
+.bank-results{display:grid;gap:12px}
+.bank-record{padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#f9fbfd;overflow-wrap:anywhere}
+.bank-record>strong{display:block;color:#173a59;font-size:13px}
+.bank-record>p{font-size:11px;color:#526477;line-height:1.5}
+.bank-status{font-weight:700}
+.bank-actions{display:flex;gap:9px;flex-wrap:wrap}
+.bank-actions button{border:0;border-radius:8px;padding:10px 14px;background:#087b50;color:#fff;font-weight:700}
+.bank-actions button:last-child{background:#a33445}
+.bank-actions button:disabled{opacity:.4}
+@media(max-width:540px){.admin-bank-tile{grid-column:auto}.bank-actions button{flex:1}}
