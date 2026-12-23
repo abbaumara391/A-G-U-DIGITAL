@@ -202,10 +202,38 @@ function configureServiceCards() {
     button.setAttribute("aria-label", `Open ${SERVICES[key].title} information`);
   });
 }
-document.querySelectorAll("[data-scroll-target]").forEach(button => {
+function closeAccountDetailPanels() {
+  document.querySelectorAll(".account-detail-panel").forEach(panel => {
+    panel.classList.add("hidden");
+    panel.setAttribute("aria-hidden", "true");
+  });
+  document.querySelectorAll("[data-panel-target]").forEach(button => {
+    button.setAttribute("aria-expanded", "false");
+  });
+}
+document.querySelectorAll("[data-panel-target]").forEach(button => {
   button.addEventListener("click", () => {
-    const target = $(button.dataset.scrollTarget);
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = $(button.dataset.panelTarget);
+    if (!target) return;
+    const willOpen = target.classList.contains("hidden");
+    closeAccountDetailPanels();
+    if (willOpen) {
+      target.classList.remove("hidden");
+      target.setAttribute("aria-hidden", "false");
+      button.setAttribute("aria-expanded", "true");
+      window.setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+    }
+  });
+});
+document.querySelectorAll("[data-panel-close]").forEach(button => {
+  button.addEventListener("click", () => {
+    const panel = $(button.dataset.panelClose);
+    panel?.classList.add("hidden");
+    panel?.setAttribute("aria-hidden", "true");
+    document.querySelectorAll("[data-panel-target]").forEach(trigger => {
+      if (trigger.dataset.panelTarget === button.dataset.panelClose) trigger.setAttribute("aria-expanded", "false");
+    });
+    $("servicesGrid")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
 const serviceGrid = $("servicesGrid");
