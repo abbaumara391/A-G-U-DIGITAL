@@ -1,100 +1,164 @@
 (() => {
 "use strict";
-const config=window.AGU_CONFIG||{};
-const $=id=>document.getElementById(id);
-const ready=Boolean(window.supabase&&config.SUPABASE_URL&&config.SUPABASE_PUBLISHABLE_KEY);
-const db=ready?window.supabase.createClient(config.SUPABASE_URL,config.SUPABASE_PUBLISHABLE_KEY):null;
-let pendingFactorId=null;
-function message(text,error=true){const el=$("adminMessage");el.textContent=text||"";el.style.color=error?"#b42318":"#087b50";}
-function loading(on){$("adminLoading").classList.toggle("hidden",!on);}
-function authView(){ $("adminAuth").classList.remove("hidden");$("adminDashboard").classList.add("hidden");$("adminLoginForm").classList.remove("hidden");$("adminMfaForm").classList.add("hidden");$("adminEnroll").classList.add("hidden"); }
-function dashboardView(user){$("adminAuth").classList.add("hidden");$("adminDashboard").classList.remove("hidden");$("adminIdentity").textContent=user.email||"Verified administrator";}
-async function roleCheck(user){
- const {data,error}=await db.from("user_roles").select("role").eq("user_id",user.id).in("role",["admin","super_admin"]);
- if(error)throw new Error("Administrator authorization could not be verified. Access denied.");
- if(!data||!data.length)throw new Error("This account is not authorized as an administrator.");
- return true;
+const config = window.AGU_CONFIG || {};
+const $ = id => document.getElementById(id);
+const ready = Boolean(window.supabase && config.SUPABASE_URL && config.SUPABASE_PUBLISHABLE_KEY);
+const db = ready ? window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+}) : null;
+let pendingFactorId = null;
+
+function message(text, error = true) {
+  const el = $("adminMessage");
+  el.textContent = text || "";
+  el.style.color = error ? "#b42318" : "#087b50";
 }
-async function assurance(){
- const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
- if(error)throw error;
- return data;
+function loading(on) { $("adminLoading").classList.toggle("hidden", !on); }
+function authView() {
+  $("adminAuth").classList.remove("hidden");
+  $("adminDashboard").classList.add("hidden");
+  $("adminLoginForm").classList.remove("hidden");
+  $("adminMfaForm").classList.add("hidden");
+  $("adminEnroll").classList.add("hidden");
 }
-async function enterIfSecure(user){
- await roleCheck(user);
- const level=await assurance();
- if(level.currentLevel!=="aal2"||level.nextLevel!=="aal2")return false;
- dashboardView(user);return true;
+function showMfa() {
+  $("adminLoginForm").classList.add("hidden");
+  $("adminEnroll").classList.add("hidden");
+  $("adminMfaForm").classList.remove("hidden");
 }
-async function startMfa(user){
- const {data,error}=await db.auth.mfa.listFactors();
- if(error)throw error;
- const verified=(data.totp||[]).find(f=>f.status==="verified");
- if(verified){
-  $("adminLoginForm").classList.add("hidden");$("adminMfaForm").classList.remove("hidden");
-  message("Enter your authenticator code to complete administrator sign-in.",false);
-  return;
- }
- const unverified=(data.totp||[]).find(f=>f.status!=="verified");
- if(unverified){await db.auth.mfa.unenroll({factorId:unverified.id});}
- const {data:enrolled,error:enrollError}=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"A G U DIGITAL Administrator"});
- if(enrollError)throw enrollError;
- pendingFactorId=enrolled.id;
- $("adminLoginForm").classList.add("hidden");$("adminEnroll").classList.remove("hidden");
- $("adminQr").innerHTML=enrolled.totp.qr_code;
- $("adminSecret").textContent="Manual setup key: "+enrolled.totp.secret;
- message("Authenticator setup is required before this administrator account can enter the dashboard.",false);
+function dashboardView(data) {
+  $("adminAuth").classList.add("hidden");
+  $("adminDashboard").classList.remove("hidden");
+  $("adminIdentity").textContent = data.admin_id + " · " + (data.role === "super_admin" ? "Super administrator" : "Administrator") + " · MFA verified";
 }
-$("adminLoginForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!db){message("Supabase configuration is unavailable.");return;}
- loading(true);message("");
- try{
-  const {data,error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});
-  if(error)throw new Error("Sign-in failed. Check your credentials.");
-  await roleCheck(data.user);
-  await startMfa(data.user);
- }catch(err){await db.auth.signOut();authView();message(err.message||"Administrator sign-in failed.");}
- finally{loading(false);}
+async function verifyServerSession() {
+  const { data: sessionData } = await db.auth.getSession();
+  if (!sessionData.session) throw new Error("Administrator session expired. Sign in again.");
+  const { data, error } = await db.functions.invoke("agu-admin-session", { body: {} });
+  if (error || !data?.success || data.mfa !== "verified") throw new Error(data?.message || "Administrator authorization failed.");
+  dashboardView(data);
+}
+async function startMfaFlow() {
+  const { data: aal, error: aalError } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aalError) throw aalError;
+  if (aal?.currentLevel === "aal2" && aal?.nextLevel === "aal2") {
+    await verifyServerSession();
+    return;
+  }
+  const { data: factors, error: factorsError } = await db.auth.mfa.listFactors();
+  if (factorsError) throw factorsError;
+  const verified = (factors.totp || []).find(f => f.status === "verified");
+  if (verified) {
+    pendingFactorId = verified.id;
+    showMfa();
+    message("Enter the current six-digit code from your authenticator app.", false);
+    return;
+  }
+  const pending = (factors.all || []).find(f => f.factor_type === "totp" && f.status !== "verified");
+  if (pending) await db.auth.mfa.unenroll({ factorId: pending.id });
+  const { data: enrolled, error: enrollError } = await db.auth.mfa.enroll({
+    factorType: "totp",
+    friendlyName: "A G U DIGITAL Administrator"
+  });
+  if (enrollError) throw enrollError;
+  pendingFactorId = enrolled.id;
+  $("adminLoginForm").classList.add("hidden");
+  $("adminMfaForm").classList.add("hidden");
+  $("adminEnroll").classList.remove("hidden");
+  $("adminQr").innerHTML = enrolled.totp.qr_code;
+  $("adminSecret").textContent = "Manual setup key: " + enrolled.totp.secret;
+  message("Scan the QR code with your authenticator app, then enter the generated code to activate mandatory MFA.", false);
+}
+$("adminLoginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!db) return message("Supabase configuration is unavailable.");
+  const button = $("adminLoginForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+  loading(true);
+  try {
+    const adminId = $("adminId").value.trim().toUpperCase();
+    const password = $("adminPassword").value;
+    const { data, error } = await db.functions.invoke("agu-admin-login", {
+      body: { admin_id: adminId, password }
+    });
+    if (error || !data?.success || !data.session) throw new Error(data?.message || "Administrator sign-in failed. Check your ID and password.");
+    const { error: sessionError } = await db.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token
+    });
+    if (sessionError) throw sessionError;
+    $("adminPassword").value = "";
+    await startMfaFlow();
+  } catch (err) {
+    await db.auth.signOut();
+    authView();
+    message(err.message || "Administrator sign-in failed.");
+  } finally {
+    button.disabled = false;
+    loading(false);
+  }
 });
-$("adminMfaForm").addEventListener("submit",async e=>{
- e.preventDefault();loading(true);message("");
- try{
-  const {data}=await db.auth.getSession();const user=data.session?.user;if(!user)throw new Error("Your session expired. Sign in again.");
-  await roleCheck(user);
-  const factors=await db.auth.mfa.listFactors();if(factors.error)throw factors.error;
-  const factor=(factors.data.totp||[]).find(f=>f.status==="verified");if(!factor)throw new Error("No verified authenticator is enrolled.");
-  const challenge=await db.auth.mfa.challenge({factorId:factor.id});if(challenge.error)throw challenge.error;
-  const verify=await db.auth.mfa.verify({factorId:factor.id,challengeId:challenge.data.id,code:$("adminMfaCode").value.trim()});if(verify.error)throw new Error("Invalid or expired authentication code.");
-  const ok=await enterIfSecure(user);if(!ok)throw new Error("Two-step verification was not completed. Access denied.");
- }catch(err){message(err.message||"Authentication failed.");}
- finally{loading(false);}
+$("adminMfaForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!pendingFactorId) return message("Authenticator challenge expired. Sign in again.");
+  const button = $("adminMfaForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+  loading(true);
+  try {
+    const code = $("adminMfaCode").value.trim();
+    const { error } = await db.auth.mfa.challengeAndVerify({ factorId: pendingFactorId, code });
+    if (error) throw new Error("Invalid or expired authentication code. Try the current code.");
+    await verifyServerSession();
+  } catch (err) {
+    message(err.message || "Authentication failed.");
+    $("adminMfaCode").value = "";
+  } finally {
+    button.disabled = false;
+    loading(false);
+  }
 });
-$("adminEnrollForm").addEventListener("submit",async e=>{
- e.preventDefault();loading(true);message("");
- try{
-  if(!pendingFactorId)throw new Error("Authenticator setup expired. Sign in again.");
-  const challenge=await db.auth.mfa.challenge({factorId:pendingFactorId});if(challenge.error)throw challenge.error;
-  const verify=await db.auth.mfa.verify({factorId:pendingFactorId,challengeId:challenge.data.id,code:$("adminEnrollCode").value.trim()});if(verify.error)throw new Error("The code is incorrect. Try the current code from your authenticator app.");
-  const {data}=await db.auth.getSession();if(!data.session?.user)throw new Error("Session expired. Sign in again.");
-  const ok=await enterIfSecure(data.session.user);if(!ok)throw new Error("MFA verification did not reach the required security level.");
- }catch(err){message(err.message||"Authenticator setup failed.");}
- finally{loading(false);}
+$("adminEnrollForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!pendingFactorId) return message("Authenticator setup expired. Sign in again.");
+  const button = $("adminEnrollForm").querySelector('button[type="submit"]');
+  button.disabled = true;
+  loading(true);
+  try {
+    const { data: challenge, error: challengeError } = await db.auth.mfa.challenge({ factorId: pendingFactorId });
+    if (challengeError) throw challengeError;
+    const { error: verifyError } = await db.auth.mfa.verify({
+      factorId: pendingFactorId,
+      challengeId: challenge.id,
+      code: $("adminEnrollCode").value.trim()
+    });
+    if (verifyError) throw new Error("The code is incorrect. Try the current code shown in your authenticator app.");
+    await verifyServerSession();
+  } catch (err) {
+    message(err.message || "Authenticator setup failed.");
+    $("adminEnrollCode").value = "";
+  } finally {
+    button.disabled = false;
+    loading(false);
+  }
 });
-$("adminLogout").addEventListener("click",async()=>{loading(true);try{await db.auth.signOut();authView();}finally{loading(false);}});
-async function init(){
- if(!db){authView();message("Supabase configuration is missing.");return;}
- loading(true);
- try{
-  const {data,error}=await db.auth.getSession();if(error)throw error;
-  if(!data.session?.user){authView();return;}
-  try{
-   await roleCheck(data.session.user);
-   const level=await assurance();
-   if(level.currentLevel==="aal2"&&level.nextLevel==="aal2"){dashboardView(data.session.user);return;}
-   await startMfa(data.session.user);
-  }catch(err){await db.auth.signOut();authView();message(err.message||"Access denied.");}
- }catch(err){authView();message(err.message||"Could not verify administrator session.");}
- finally{loading(false);}
+$("adminLogout").addEventListener("click", async () => {
+  loading(true);
+  try { await db.auth.signOut(); pendingFactorId = null; authView(); }
+  finally { loading(false); }
+});
+async function init() {
+  if (!db) { authView(); message("Supabase configuration is missing."); return; }
+  loading(true);
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+    if (!data.session) { authView(); return; }
+    await startMfaFlow();
+  } catch (err) {
+    await db.auth.signOut();
+    authView();
+    message(err.message || "Could not verify administrator session.");
+  } finally { loading(false); }
 }
 init();
 })();
