@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261223-bank1"></script>
+  <script defer src="app.js?v=20261223-bank2"></script>
 <script defer src="bank-withdrawals.js"></script>
 <script defer src="withdrawal-ui.js"></script>
 <script defer src="bank-admin.js"></script>
@@ -243,6 +243,8 @@
             <input id="customerBankNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="10" pattern="[0-9]{10}" placeholder="Enter account number" required>
             <label class="bank-consent"><input id="customerBankConsent" type="checkbox" required> I confirm I own this account or am authorised to submit it for verification.</label>
             <button id="customerBankSubmit" class="btn btn-primary" type="submit">Verify and submit account</button>
+            <button id="customerBankDemo" class="btn btn-secondary" type="button">Create fictional demo submission</button>
+            <p class="bank-demo-note">DEMO ONLY: Uses fictional sample details. No bank or provider is contacted. It cannot be approved as a real account.</p>
           </form>
           <div id="customerBankMessage" class="bank-customer-message" role="status" aria-live="polite">Your account details are not loaded until you submit this form.</div>
           <div class="bank-customer-list"><h3>My submitted bank accounts</h3><button id="customerBankRefresh" class="btn btn-secondary" type="button">Refresh accounts</button><div id="customerBankAccounts"><p class="muted">No accounts loaded.</p></div></div>
