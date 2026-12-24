@@ -254,7 +254,7 @@ function installStyles() {
   style.id = "aguDynamicStyles";
   style.textContent = `
     .agu-profile-overlay{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,15,29,.76);backdrop-filter:blur(7px);overflow:auto}
-    .agu-profile-overlay.hidden{display:none!important}
+    .agu-profile-overlay.hidden{display:none!important}\n    body.agu-profile-open{overflow:hidden}
     .agu-profile-dialog{width:min(100%,560px);max-height:92vh;overflow:auto;background:#fff;color:#142f49;border-radius:20px;padding:22px;box-shadow:0 25px 80px #0005}
     .agu-profile-dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}
     .agu-profile-dialog h2{margin:5px 0 14px;font-size:24px}
@@ -264,7 +264,7 @@ function installStyles() {
     .agu-profile-tabs button.active{color:#087b58;border-color:#16a875}
     .agu-profile-content{display:grid;gap:9px}
     .agu-profile-content label{font-size:12px;font-weight:750;color:#38516a;margin-top:5px}
-    .agu-profile-content input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d4e0eb;border-radius:10px;font:14px inherit;color:#173b5c;background:#fff}
+    .agu-profile-content input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d4e0eb;border-radius:10px;font-family:inherit;font-size:14px;color:#173b5c;background:#fff}
     .agu-profile-content input:disabled{background:#f1f4f7;color:#788797}
     .agu-profile-hint{font-size:11px;color:#74869a;line-height:1.5}
     .agu-profile-feedback{padding:11px 13px;border-radius:10px;font-size:12px;margin:10px 0}
@@ -309,7 +309,7 @@ installStyles();
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
-    if (servicePanel && !servicePanel.classList.contains("hidden")) closeServicePanel();
+    if (servicePanel && !servicePanel.classList.contains("hidden")) closeServicePanel();\n    if (profileModal && !profileModal.classList.contains("hidden")) closeProfileModal();
     const fundingOverlay = $("fundingOverlay");
     if (fundingOverlay && !fundingOverlay.classList.contains("hidden")) closeFundingPanel();
   }
@@ -1021,7 +1021,7 @@ async function saveProfileChanges(event) {
     const { data, error } = await db.auth.updateUser({ data: { full_name: fullName, phone } });
     if (error) throw error;
     const user = data.user;
-    const firstName = fullName.split(/\\s+/)[0] || "Customer";
+    const firstName = fullName.split(/\s+/)[0] || "Customer";
     $("profileFullName").textContent = fullName;
     $("userName").textContent = firstName;
     $("userEmail").textContent = user.email || "";
