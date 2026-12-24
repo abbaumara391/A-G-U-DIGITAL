@@ -253,6 +253,29 @@ function installStyles() {
   const style = document.createElement("style");
   style.id = "aguDynamicStyles";
   style.textContent = `
+    .agu-profile-overlay{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,15,29,.76);backdrop-filter:blur(7px);overflow:auto}
+    .agu-profile-overlay.hidden{display:none!important}
+    .agu-profile-dialog{width:min(100%,560px);max-height:92vh;overflow:auto;background:#fff;color:#142f49;border-radius:20px;padding:22px;box-shadow:0 25px 80px #0005}
+    .agu-profile-dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .agu-profile-dialog h2{margin:5px 0 14px;font-size:24px}
+    .agu-profile-close{width:40px;height:40px;border:0;border-radius:50%;background:#edf3f8;color:#173b5c;font-size:27px}
+    .agu-profile-tabs{display:flex;gap:8px;border-bottom:1px solid #e4ebf2;margin-bottom:16px}
+    .agu-profile-tabs button{border:0;background:transparent;padding:12px 10px;color:#60758a;font-weight:700;border-bottom:3px solid transparent}
+    .agu-profile-tabs button.active{color:#087b58;border-color:#16a875}
+    .agu-profile-content{display:grid;gap:9px}
+    .agu-profile-content label{font-size:12px;font-weight:750;color:#38516a;margin-top:5px}
+    .agu-profile-content input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d4e0eb;border-radius:10px;font:14px inherit;color:#173b5c;background:#fff}
+    .agu-profile-content input:disabled{background:#f1f4f7;color:#788797}
+    .agu-profile-hint{font-size:11px;color:#74869a;line-height:1.5}
+    .agu-profile-feedback{padding:11px 13px;border-radius:10px;font-size:12px;margin:10px 0}
+    .agu-profile-feedback.success{background:#eaf8f0;color:#176b45}
+    .agu-profile-feedback.error{background:#fff0f0;color:#a52e2e}
+    .agu-profile-details{display:grid;gap:0;margin:0}
+    .agu-profile-details div{padding:12px 2px;border-bottom:1px solid #edf1f5;display:grid;gap:5px}
+    .agu-profile-details dt{font-size:11px;color:#77899b;font-weight:700}
+    .agu-profile-details dd{margin:0;font-size:13px;color:#173b5c;overflow-wrap:anywhere}
+    @media(max-width:480px){.agu-profile-dialog{padding:17px;border-radius:16px}.agu-profile-dialog h2{font-size:21px}}
+
     .agu-service-overlay,.agu-funding-overlay{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,12,25,.82);backdrop-filter:blur(8px);overflow-y:auto}
     .agu-service-overlay.hidden,.agu-funding-overlay.hidden{display:none!important}
     .agu-service-dialog,.agu-funding-dialog{position:relative;width:min(100%,540px);max-height:90vh;overflow-y:auto;padding:30px;border-radius:22px;background:#fff;color:#10243a;box-shadow:0 25px 80px rgba(0,0,0,.35)}
@@ -886,17 +909,142 @@ document.addEventListener("click", event => {
     profileToggle?.setAttribute("aria-expanded", "false");
   }
 });
+// ---------------- CUSTOMER PROFILE CENTER ----------------
+let profileModal = null;
+function closeProfileModal() {
+  profileModal?.classList.add("hidden");
+  document.body.classList.remove("agu-profile-open");
+}
+function ensureProfileModal() {
+  if (profileModal) return profileModal;
+  profileModal = document.createElement("div");
+  profileModal.id = "aguProfileModal";
+  profileModal.className = "agu-profile-overlay hidden";
+  profileModal.setAttribute("role", "dialog");
+  profileModal.setAttribute("aria-modal", "true");
+  profileModal.innerHTML = `
+    <section class="agu-profile-dialog">
+      <header><div><span class="eyebrow">A G U DIGITAL ACCOUNT</span><h2 id="aguProfileTitle">Profile</h2></div><button type="button" class="agu-profile-close" aria-label="Close">×</button></header>
+      <nav class="agu-profile-tabs">
+        <button type="button" data-profile-tab="edit" class="active">Edit profile</button>
+        <button type="button" data-profile-tab="personal">Personal information</button>
+      </nav>
+      <div id="aguProfileFeedback" class="agu-profile-feedback hidden" role="status" aria-live="polite"></div>
+      <form id="aguProfileEditForm" class="agu-profile-content">
+        <p class="muted">Update the name and phone number associated with your A G U DIGITAL account.</p>
+        <label for="aguProfileName">Full name</label><input id="aguProfileName" maxlength="100" required autocomplete="name">
+        <label for="aguProfilePhone">Phone number</label><input id="aguProfilePhone" type="tel" maxlength="24" autocomplete="tel" placeholder="+234...">
+        <label for="aguProfileEmail">Email address</label><input id="aguProfileEmail" type="email" disabled>
+        <small class="agu-profile-hint">Email changes are not available in this profile editor.</small>
+        <button id="aguProfileSave" class="btn btn-primary full" type="submit">Save changes</button>
+      </form>
+      <div id="aguProfilePersonal" class="agu-profile-content hidden">
+        <p class="muted">Account information currently held by A G U DIGITAL.</p>
+        <dl class="agu-profile-details">
+          <div><dt>Full name</dt><dd id="aguInfoName">—</dd></div>
+          <div><dt>Email address</dt><dd id="aguInfoEmail">—</dd></div>
+          <div><dt>Phone number</dt><dd id="aguInfoPhone">—</dd></div>
+          <div><dt>Account ID</dt><dd id="aguInfoId">—</dd></div>
+          <div><dt>Account created</dt><dd id="aguInfoCreated">—</dd></div>
+          <div><dt>Email confirmation</dt><dd id="aguInfoVerified">—</dd></div>
+        </dl>
+        <p class="agu-profile-hint">For your security, your account ID is displayed for reference only. Never share passwords or verification codes.</p>
+      </div>
+    </section>`;
+  document.body.appendChild(profileModal);
+  profileModal.querySelector(".agu-profile-close").addEventListener("click", closeProfileModal);
+  profileModal.addEventListener("click", event => { if (event.target === profileModal) closeProfileModal(); });
+  profileModal.querySelectorAll("[data-profile-tab]").forEach(tab => tab.addEventListener("click", () => setProfileTab(tab.dataset.profileTab)));
+  $("aguProfileEditForm").addEventListener("submit", saveProfileChanges);
+  return profileModal;
+}
+function setProfileTab(tab) {
+  const edit = tab === "edit";
+  $("aguProfileEditForm").classList.toggle("hidden", !edit);
+  $("aguProfilePersonal").classList.toggle("hidden", edit);
+  profileModal.querySelectorAll("[data-profile-tab]").forEach(button => button.classList.toggle("active", button.dataset.profileTab === tab));
+  $("aguProfileTitle").textContent = edit ? "Edit profile" : "Personal information";
+  $("aguProfileFeedback").classList.add("hidden");
+  if (!edit) loadPersonalInformation();
+}
+function profileFeedback(message, error = false) {
+  const box = $("aguProfileFeedback");
+  box.textContent = message;
+  box.classList.remove("hidden", "error", "success");
+  box.classList.add(error ? "error" : "success");
+}
+async function getCurrentProfileUser() {
+  if (!db) throw new Error("Account service is unavailable. Please try again later.");
+  const { data, error } = await db.auth.getUser();
+  if (error) throw error;
+  if (!data.user) throw new Error("Your session has expired. Please sign in again.");
+  return data.user;
+}
+async function openProfileCenter(tab) {
+  profileMenu?.classList.add("hidden");
+  profileToggle?.setAttribute("aria-expanded", "false");
+  const modal = ensureProfileModal();
+  modal.classList.remove("hidden");
+  document.body.classList.add("agu-profile-open");
+  try {
+    const user = await getCurrentProfileUser();
+    $("aguProfileName").value = user.user_metadata?.full_name || "";
+    $("aguProfilePhone").value = user.user_metadata?.phone || "";
+    $("aguProfileEmail").value = user.email || "";
+    setProfileTab(tab);
+  } catch (error) {
+    profileFeedback(error.message || "Could not load your account details.", true);
+  }
+}
+async function loadPersonalInformation() {
+  try {
+    const user = await getCurrentProfileUser();
+    $("aguInfoName").textContent = user.user_metadata?.full_name || "Not provided";
+    $("aguInfoEmail").textContent = user.email || "Not available";
+    $("aguInfoPhone").textContent = user.user_metadata?.phone || "Not provided";
+    $("aguInfoId").textContent = user.id || "Not available";
+    $("aguInfoCreated").textContent = user.created_at ? new Date(user.created_at).toLocaleDateString("en-NG", {day:"numeric",month:"long",year:"numeric"}) : "Not available";
+    $("aguInfoVerified").textContent = user.email_confirmed_at ? "Confirmed" : "Not confirmed";
+  } catch (error) {
+    profileFeedback(error.message || "Could not load personal information.", true);
+  }
+}
+async function saveProfileChanges(event) {
+  event.preventDefault();
+  const save = $("aguProfileSave");
+  const fullName = $("aguProfileName").value.trim();
+  const phone = $("aguProfilePhone").value.trim();
+  if (!fullName) { profileFeedback("Please enter your full name.", true); return; }
+  save.disabled = true;
+  save.textContent = "Saving…";
+  try {
+    const { data, error } = await db.auth.updateUser({ data: { full_name: fullName, phone } });
+    if (error) throw error;
+    const user = data.user;
+    const firstName = fullName.split(/\\s+/)[0] || "Customer";
+    $("profileFullName").textContent = fullName;
+    $("userName").textContent = firstName;
+    $("userEmail").textContent = user.email || "";
+    renderAvatar(user.user_metadata?.avatar_path, firstName.charAt(0).toUpperCase());
+    profileFeedback("Your profile details have been updated successfully.");
+  } catch (error) {
+    profileFeedback(error.message || "Could not save your profile. Please try again.", true);
+  } finally {
+    save.disabled = false;
+    save.textContent = "Save changes";
+  }
+}
 document.querySelectorAll("[data-profile-action]").forEach(button => {
   button.addEventListener("click", () => {
+    const action = button.dataset.profileAction;
+    if (action === "edit" || action === "personal") { openProfileCenter(action); return; }
     const messages = {
-      settings: "Settings are not available yet.",
-      security: "Security management is not available yet. Your sign-in remains protected by Supabase Authentication.",
-      edit: "Profile modification is not available yet.",
-      personal: "Personal information management is not available yet."
+      settings: "Account settings will be added in the next dashboard update.",
+      security: "Security settings will be added separately. Your sign-in is currently managed by Supabase Authentication."
     };
-    window.alert(messages[button.dataset.profileAction] || "This option is not available yet.");
     profileMenu?.classList.add("hidden");
     profileToggle?.setAttribute("aria-expanded", "false");
+    window.alert(messages[action] || "This option is not available yet.");
   });
 });
 const adMessages = [
