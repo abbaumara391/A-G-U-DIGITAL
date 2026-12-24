@@ -980,3 +980,48 @@ th {
 #servicesGrid .service-pill:nth-child(10){--pill-light:#e5f7ed;--pill-main:#bce6cd;--pill-icon-light:#b9ebcc;--pill-icon:#35a66a;--pill-ink:#155d38;--pill-border:#91d2a9;--pill-shadow:#86c39b}
 #servicesGrid .service-pill:hover{filter:saturate(1.08);border-color:var(--pill-icon)}
 #servicesGrid .service-pill:active{box-shadow:0 1px 0 var(--pill-shadow),0 3px 7px rgba(7,27,50,.12)}
+
+
+/* A G U DIGITAL unified deep-blue button theme sampled from the approved reference */
+button:not(.profile-avatar-button){
+  background:#0b4776!important;
+  color:#fff!important;
+  border-color:#2c6d9e!important;
+}
+button:not(.profile-avatar-button):hover{
+  background:#0d5489!important;
+  border-color:#54cdb1!important;
+}
+button:not(.profile-avatar-button):focus-visible{
+  outline:3px solid #55d8b8!important;
+  outline-offset:3px;
+}
+button:not(.profile-avatar-button):disabled{
+  background:#315d7d!important;
+  color:#d8e6f1!important;
+  opacity:.62;
+}
+.btn-primary, .btn-ghost, .btn-light, .btn-outline-light, #customerBankDemo{
+  background:#0b4776!important;
+  color:#fff!important;
+  border:1px solid #2c6d9e!important;
+  box-shadow:0 5px 0 #07365d,0 8px 16px rgba(5,35,62,.16)!important;
+}
+.btn-primary:hover, .btn-ghost:hover, .btn-light:hover, .btn-outline-light:hover, #customerBankDemo:hover{
+  background:#0d5489!important;
+}
+#servicesGrid .service-pill{
+  background:linear-gradient(145deg,#155987,#0b4776)!important;
+  color:#fff!important;
+  border:1px solid #397ba8!important;
+  box-shadow:0 6px 0 #07365d,0 11px 18px rgba(7,27,50,.18)!important;
+}
+#servicesGrid .service-pill b{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.18)!important}
+#servicesGrid .service-pill span{
+  background:linear-gradient(145deg,#2679a7,#0b4776)!important;
+  color:#72e3c5!important;
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.2),0 3px 7px rgba(0,0,0,.18)!important;
+}
+.crypto-action{background:#0b4776!important;color:#fff!important;border-color:#2c6d9e!important}
+.crypto-action b{background:#216d98!important;color:#75e5c7!important}
+.crypto-action.active{background:#0d5489!important;border-color:#62d9ba!important}
