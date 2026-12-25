@@ -3,7 +3,7 @@
 // SERVICE WORKER V3
 // ==========================================
 
-const CACHE_NAME = "agu-digital-v11-login-bind-early";
+const CACHE_NAME = "agu-digital-v12-login-click-handler";
 
 const APP_FILES = [
 "./",
