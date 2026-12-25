@@ -839,8 +839,7 @@ $("cryptoActionForm")?.addEventListener("submit",async event=>{
 
 // ---------------- DASHBOARD ----------------
 async function loadDashboard(user) {
-  showDashboard();
-
+  // Keep the sign-in screen visible until the account dashboard has been prepared.
   const email = user.email || "";
   const metadataName = user.user_metadata?.full_name || "";
 
@@ -870,6 +869,9 @@ async function loadDashboard(user) {
   } catch (error) {
     console.error("Dashboard error:", error);
   }
+
+  // Switch views only after the dashboard initialization attempt is complete.
+  showDashboard();
 }
 
 // ---------------- PROFILE MENU AND DASHBOARD ADVERTISING ----------------
@@ -1077,13 +1079,21 @@ $("loginForm").addEventListener("submit", async event => {
   }
 
   clearMessage();
+  const loginButton = $("loginForm").querySelector('button[type="submit"]');
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  if (!email || !password) {
+    showMessage("Enter your email address and password to continue.", true);
+    return;
+  }
+  if (loginButton) {
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in…";
+  }
   showLoading(true);
 
   try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: $("loginEmail").value.trim(),
-      password: $("loginPassword").value
-    });
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
 
     if (error) {
       showMessage(error.message, true);
@@ -1099,6 +1109,10 @@ $("loginForm").addEventListener("submit", async event => {
 
   } finally {
     showLoading(false);
+    if (loginButton) {
+      loginButton.disabled = false;
+      loginButton.textContent = "Sign in securely";
+    }
   }
 });
 
