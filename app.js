@@ -109,7 +109,9 @@ function money(amount, currency = "NGN") {
 }
 
 // ---------------- LOGIN (BOUND EARLY) ----------------
-$("loginForm").addEventListener("submit", async event => {
+const loginForm = $("loginForm");
+const loginSubmitButton = $("loginSubmitBtn") || loginForm?.querySelector('button[type="submit"]');
+async function handleCustomerLogin(event) {
   event.preventDefault();
 
   if (!db) {
@@ -153,8 +155,9 @@ $("loginForm").addEventListener("submit", async event => {
       loginButton.textContent = "Sign in securely";
     }
   }
-});
-
+}
+loginSubmitButton?.addEventListener("click", handleCustomerLogin);
+loginForm?.addEventListener("submit", event => event.preventDefault());
 
 // ---------------- AUTH TABS ----------------
 function setTab(tab) {
