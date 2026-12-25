@@ -3,7 +3,7 @@
 // SERVICE WORKER V3
 // ==========================================
 
-const CACHE_NAME = "agu-digital-v9-deep-blue-buttons";
+const CACHE_NAME = "agu-digital-v10-login-fix";
 
 const APP_FILES = [
 "./",
