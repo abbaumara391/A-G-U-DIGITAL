@@ -108,6 +108,54 @@ function money(amount, currency = "NGN") {
   }).format(Number(amount) || 0);
 }
 
+// ---------------- LOGIN (BOUND EARLY) ----------------
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!db) {
+    showMessage("Configuration error. Check config.js.", true);
+    return;
+  }
+
+  clearMessage();
+  const loginButton = $("loginForm").querySelector('button[type="submit"]');
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  if (!email || !password) {
+    showMessage("Enter your email address and password to continue.", true);
+    return;
+  }
+  if (loginButton) {
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in…";
+  }
+  showLoading(true);
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      showMessage(error.message, true);
+      return;
+    }
+
+    await loadDashboard(data.user);
+    await verifyReturnedFunding();
+
+  } catch (error) {
+    showMessage("Login failed. Please try again.", true);
+    console.error(error);
+
+  } finally {
+    showLoading(false);
+    if (loginButton) {
+      loginButton.disabled = false;
+      loginButton.textContent = "Sign in securely";
+    }
+  }
+});
+
+
 // ---------------- AUTH TABS ----------------
 function setTab(tab) {
   document.querySelectorAll(".tab").forEach(button =>
@@ -1068,53 +1116,6 @@ function rotateDashboardAd() {
   }, 250);
 }
 window.setInterval(rotateDashboardAd, 4000);
-
-// ---------------- LOGIN ----------------
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!db) {
-    showMessage("Configuration error. Check config.js.", true);
-    return;
-  }
-
-  clearMessage();
-  const loginButton = $("loginForm").querySelector('button[type="submit"]');
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
-  if (!email || !password) {
-    showMessage("Enter your email address and password to continue.", true);
-    return;
-  }
-  if (loginButton) {
-    loginButton.disabled = true;
-    loginButton.textContent = "Signing in…";
-  }
-  showLoading(true);
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-
-    if (error) {
-      showMessage(error.message, true);
-      return;
-    }
-
-    await loadDashboard(data.user);
-    await verifyReturnedFunding();
-
-  } catch (error) {
-    showMessage("Login failed. Please try again.", true);
-    console.error(error);
-
-  } finally {
-    showLoading(false);
-    if (loginButton) {
-      loginButton.disabled = false;
-      loginButton.textContent = "Sign in securely";
-    }
-  }
-});
 
 // ---------------- REGISTRATION ----------------
 $("signupForm").addEventListener("submit", async event => {
