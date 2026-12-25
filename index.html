@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css?v=20261224-deepblue">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script defer src="app.js?v=20261225-loginfix2"></script>
+  <script defer src="app.js?v=20261225-loginfix3"></script>
 <script defer src="bank-admin.js"></script>
 </head>
 <body>
@@ -59,7 +59,7 @@
 
         <div id="authMessage" class="message hidden" role="status"></div>
 
-        <form id="loginForm" class="auth-form">
+        <form id="loginForm" class="auth-form" onsubmit="return false;">
           <h2>Welcome back</h2>
           <p class="muted">Sign in to access your dashboard.</p>
 
@@ -73,7 +73,7 @@
             <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Enter your password">
           </label>
 
-          <button class="btn btn-primary full" type="submit">Sign in securely</button>
+          <button id="loginSubmitBtn" class="btn btn-primary full" type="button">Sign in securely</button>
         </form>
 
         <form id="signupForm" class="auth-form hidden">
