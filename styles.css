@@ -1080,3 +1080,29 @@ th {
 @media(max-width:360px){
   #servicesGrid .service-pill span{width:54px;height:54px;border-radius:16px;font-size:22px}
 }
+
+
+/* Unified deep-blue styling for all ten dashboard service shortcuts */
+#servicesGrid .service-pill{
+  --pill-shadow:#082b4b!important;
+  border:1px solid #2a6795!important;
+  background:linear-gradient(145deg,#155b91 0%,#0b3d68 58%,#082b4b 100%)!important;
+  box-shadow:0 5px 0 #06233f,0 9px 16px rgba(7,27,50,.18)!important;
+  color:#fff!important;
+}
+#servicesGrid .service-pill span{
+  background:linear-gradient(145deg,#2879b4,#0b3d68)!important;
+  color:#fff!important;
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.2),0 3px 7px rgba(0,0,0,.18)!important;
+}
+#servicesGrid .service-pill b{
+  color:#fff!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.25)!important;
+}
+#servicesGrid .service-pill:hover{
+  border-color:#70b9ec!important;
+  filter:brightness(1.08);
+}
+#servicesGrid .service-pill:active{
+  box-shadow:0 2px 0 #06233f,0 4px 8px rgba(7,27,50,.14)!important;
+}
