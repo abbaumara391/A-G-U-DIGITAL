@@ -1106,3 +1106,23 @@ th {
 #servicesGrid .service-pill:active{
   box-shadow:0 2px 0 #06233f,0 4px 8px rgba(7,27,50,.14)!important;
 }
+
+
+/* Final icon-only colour correction: restore neutral shortcut tiles and keep icon tiles coloured */
+#servicesGrid .service-pill{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#12304b!important;
+}
+#servicesGrid .service-pill span{
+  background:linear-gradient(145deg,var(--pill-icon-light),var(--pill-icon))!important;
+  color:#07365b!important;
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.75),0 3px 7px rgba(7,27,50,.15)!important;
+}
+#servicesGrid .service-pill b{
+  color:var(--pill-ink)!important;
+  text-shadow:0 1px rgba(255,255,255,.45)!important;
+}
+#servicesGrid .service-pill:hover{filter:saturate(1.08)!important}
+#servicesGrid .service-pill:active{transform:scale(.97)!important;box-shadow:none!important}
