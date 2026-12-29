@@ -1126,3 +1126,20 @@ th {
 }
 #servicesGrid .service-pill:hover{filter:saturate(1.08)!important}
 #servicesGrid .service-pill:active{transform:scale(.97)!important;box-shadow:none!important}
+
+
+/* Deep-blue icon tiles with white symbols; keep the service area and labels unchanged */
+#servicesGrid .service-pill{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#servicesGrid .service-pill span{
+  background:linear-gradient(145deg,#17649b 0%,#0b3d68 58%,#082b4b 100%)!important;
+  color:#fff!important;
+  box-shadow:inset 0 2px 5px rgba(255,255,255,.2),0 4px 9px rgba(7,27,50,.2)!important;
+}
+#servicesGrid .service-pill b{
+  color:var(--pill-ink)!important;
+  text-shadow:0 1px rgba(255,255,255,.45)!important;
+}
