@@ -1022,3 +1022,61 @@ th {
   #servicesGrid.service-pills{gap:7px}
   #servicesGrid .service-pill span{width:32px;height:32px;font-size:17px}
 }
+
+
+/* Correct service shortcut proportions: compact icon buttons with labels below */
+#servicesGrid.service-pills{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px 12px;
+  padding:18px;
+  border:1px solid #e3eaf1;
+  border-radius:22px;
+  background:#fff;
+  box-shadow:0 5px 14px rgba(7,27,50,.08);
+}
+#servicesGrid .service-pill{
+  aspect-ratio:auto;
+  min-height:112px;
+  height:auto;
+  border-radius:0;
+  border:0;
+  padding:0 3px;
+  gap:8px;
+  background:transparent;
+  box-shadow:none;
+  transform:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+}
+#servicesGrid .service-pill span{
+  flex:none;
+  width:78px;
+  height:78px;
+  max-width:100%;
+  border-radius:22px;
+  font-size:30px;
+}
+#servicesGrid .service-pill b{
+  display:block;
+  width:100%;
+  min-height:28px;
+  font-size:clamp(10px,2.6vw,13px);
+  line-height:1.15;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#servicesGrid .service-pill:active{
+  transform:scale(.97);
+  box-shadow:none;
+}
+@media(max-width:600px){
+  #servicesGrid.service-pills{gap:14px 7px;padding:14px 10px}
+  #servicesGrid .service-pill{min-height:104px;padding:0 2px;gap:7px}
+  #servicesGrid .service-pill span{width:clamp(54px,11.5vw,78px);height:clamp(54px,11.5vw,78px);border-radius:19px;font-size:25px}
+  #servicesGrid .service-pill b{font-size:clamp(9px,2.6vw,12px)}
+}
+@media(max-width:360px){
+  #servicesGrid .service-pill span{width:54px;height:54px;border-radius:16px;font-size:22px}
+}
